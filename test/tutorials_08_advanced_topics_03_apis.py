@@ -1,32 +1,53 @@
-# Block 1
-import requests
+"""Auto-generated from tutorials/08_advanced_topics/03_apis.md. Do not edit by hand."""
 
-# Example: Getting data from a public API (GitHub)
-response = requests.get('https://api.github.com/repos/psf/requests')
+# Source: tutorials/08_advanced_topics/03_apis.md
+# Regenerate with: python scripts/extract_tests.py
 
-# Check if the request was successful
-if response.status_code == 200:
-    data = response.json()  # Parse JSON directly into a Python dictionary
-    print(f"Repository Name: {data['name']}")
-    print(f"Stars: {data['stargazers_count']}")
-else:
-    print(f"Error: {response.status_code}")
+BLOCKS: list[tuple[int, str]] = [
+    # Block at source line 21
+    (21, 'import requests\n\nurl = "https://api.github.com/repos/psf/requests"\nresponse = None\n\ntry:\n    response = requests.get(url, timeout=10)\n    response.raise_for_status()\n    data = response.json()\n    print(f"Repository: {data[\'name\']}")\n    print(f"Stars: {data[\'stargazers_count\']:,}")\nexcept requests.RequestException as exc:\n    print(f"Request failed: {exc}")\n    data = {"name": "requests", "stargazers_count": 0}'),
+    # Block at source line 41
+    (41, 'response = requests.get(url, timeout=(5, 30))'),
+    # Block at source line 48
+    (48, 'if response.status_code == 200:\n    payload = response.json()\nelse:\n    print("Status:", response.status_code)\n    print("Body:", response.text[:500])'),
+    # Block at source line 59
+    (59, 'params = {\n    "q": "python data analysis",\n    "sort": "stars",\n    "order": "desc",\n    "per_page": 5,\n}\n\nheaders = {\n    "Accept": "application/vnd.github+json",\n    "User-Agent": "python-tutorial",\n}\n\ntry:\n    response = requests.get(\n        "https://api.github.com/search/repositories",\n        params=params,\n        headers=headers,\n        timeout=10,\n    )\n    response.raise_for_status()\n    results = response.json().get("items", [])\n    print("Returned:", len(results))\n    for item in results[:3]:\n        print(item["full_name"], item["stargazers_count"])\nexcept requests.RequestException as exc:\n    print(f"Search request failed: {exc}")\n    results = []'),
+    # Block at source line 95
+    (95, 'import os\n\ntoken = os.getenv("GITHUB_TOKEN")\n\nheaders = {"Authorization": f"Bearer {token}"} if token else {}\n\ntry:\n    response = requests.get(\n        "https://api.github.com/user",\n        headers=headers,\n        timeout=10,\n    )\n    print("Status:", response.status_code)\nexcept requests.RequestException as exc:\n    print(f"Auth request failed: {exc}")'),
+    # Block at source line 114
+    (114, 'api_key = os.getenv("MY_API_KEY")\nheaders = {"X-API-Key": api_key} if api_key else {}'),
+    # Block at source line 120
+    (120, 'from requests.auth import HTTPBasicAuth\n\nauth = HTTPBasicAuth("username", os.getenv("API_PASSWORD", ""))'),
+    # Block at source line 139
+    (139, 'def fetch_pages(base_url, max_pages=3, page_size=100):\n    rows = []\n    for page in range(1, max_pages + 1):\n        try:\n            response = requests.get(\n                base_url,\n                params={"page": page, "per_page": page_size},\n                timeout=10,\n            )\n            response.raise_for_status()\n            batch = response.json()\n        except requests.RequestException as exc:\n            print(f"Stopped at page {page}: {exc}")\n            break\n\n        if not batch:\n            break\n        rows.extend(batch)\n    return rows\n\n# Example shape; not executed against a live endpoint.\n# rows = fetch_pages("https://api.example.com/items")'),
+    # Block at source line 165
+    (165, 'def fetch_cursor(url, max_pages=3):\n    rows = []\n    current = url\n\n    for _ in range(max_pages):\n        if not current:\n            break\n        try:\n            response = requests.get(current, timeout=10)\n            response.raise_for_status()\n            payload = response.json()\n        except requests.RequestException as exc:\n            print(f"Stopped: {exc}")\n            break\n\n        rows.extend(payload.get("data", []))\n        current = payload.get("next")\n\n    return rows'),
+    # Block at source line 188
+    (188, 'def parse_next_link(response):\n    link = response.headers.get("Link", "")\n    for part in link.split(","):\n        if \'rel="next"\' in part:\n            return part.split(";")[0].strip(" <>")\n    return None'),
+    # Block at source line 204
+    (204, 'from requests.adapters import HTTPAdapter\nfrom urllib3.util.retry import Retry\n\nsession = requests.Session()\n\nretry_strategy = Retry(\n    total=5,\n    backoff_factor=0.5,\n    status_forcelist=[429, 500, 502, 503, 504],\n    allowed_methods=["GET"],\n    respect_retry_after_header=True,\n)\n\nadapter = HTTPAdapter(max_retries=retry_strategy)\nsession.mount("https://", adapter)\nsession.mount("http://", adapter)\n\ntry:\n    response = session.get(url, timeout=10)\n    print(response.status_code)\nexcept requests.RequestException as exc:\n    print(f"Request failed after retries: {exc}")'),
+    # Block at source line 232
+    (232, 'def remaining_quota(response):\n    remaining = response.headers.get("X-RateLimit-Remaining")\n    reset = response.headers.get("X-RateLimit-Reset")\n    return remaining, reset\n\ntry:\n    response = requests.get("https://api.github.com/rate_limit", timeout=10)\n    print(remaining_quota(response))\nexcept requests.RequestException as exc:\n    print(f"Rate-limit check failed: {exc}")'),
+    # Block at source line 251
+    (251, 'import pandas as pd\n\njson_data = {\n    "id": 1,\n    "name": "example",\n    "tags": ["a", "b"],\n}\n\ndf = pd.DataFrame([json_data])\nprint(df)'),
+    # Block at source line 265
+    (265, 'records = [\n    {"id": 1, "name": "alpha", "value": 10.5},\n    {"id": 2, "name": "beta", "value": 20.3},\n    {"id": 3, "name": "gamma", "value": 15.8},\n]\n\ndf_records = pd.DataFrame(records)\nprint(df_records)'),
+    # Block at source line 279
+    (279, 'nested = [\n    {"id": 1, "customer": {"name": "Alice", "country": "US"}, "total": 100},\n    {"id": 2, "customer": {"name": "Bob", "country": "CA"}, "total": 200},\n]\n\nflat = pd.json_normalize(nested)\nprint(flat)\n\n# Keep a nested list as a column instead of exploding it\nflat_lists = pd.json_normalize(nested, max_level=0)\nprint(flat_lists)'),
+    # Block at source line 296
+    (296, 'import polars as pl\nimport pyarrow as pa\n\ndf_pl = pl.from_pandas(flat)\ndf_arrow = pa.Table.from_pandas(flat, preserve_index=False)\n\nprint(df_pl)\nprint(df_arrow.schema)'),
+    # Block at source line 315
+    (315, 'import os\n\nfabric_token = os.getenv("FABRIC_TOKEN")\nheaders = {"Authorization": f"Bearer {fabric_token}"} if fabric_token else {}\n\ntry:\n    response = requests.get(\n        "https://api.fabric.microsoft.com/v1/workspaces",\n        headers=headers,\n        timeout=10,\n    )\n    print("Status:", response.status_code)\n    if response.ok:\n        workspaces = response.json().get("value", [])\n        print("Workspaces:", [w["displayName"] for w in workspaces[:5]])\nexcept requests.RequestException as exc:\n    print(f"Fabric request failed: {exc}")'),
+    # Block at source line 336
+    (336, 'try:\n    import notebookutils\n    secret = notebookutils.credentials.getSecret(\n        "https://my-key-vault.vault.azure.net/",\n        "my-api-key",\n    )\n    print("Secret retrieved:", secret is not None)\nexcept Exception as exc:\n    print(f"notebookutils is only available in Fabric: {exc}")'),
+    # Block at source line 381
+    (381, 'from datetime import datetime, timezone\n\nmetadata = {\n    "url": url,\n    "fetched_at": datetime.now(timezone.utc).isoformat(),\n    "status": getattr(response, "status_code", None),\n}\nprint(metadata)'),
+]
 
-# Block 2
-params = {'q': 'python', 'sort': 'stars'}
-response = requests.get('https://api.github.com/search/repositories', params=params)
 
-# Block 3
-# Use httpbin.org for a working authentication example
-headers = {'Authorization': 'Bearer YOUR_TOKEN_HERE'}
-response = requests.get('https://httpbin.org/bearer', headers=headers)
-print(f"Status: {response.status_code}")
-
-# Block 4
-import pandas as pd
-
-# If data is a single dictionary, wrap it in a list
-json_data = response.json()
-df = pd.DataFrame([json_data])
-print(df.head())
-
+def test_tutorial_blocks():
+    """Execute every Python block in document order."""
+    namespace: dict = {'__name__': '__main__'}
+    for line_number, code in BLOCKS:
+        location = f'{__file__}:{line_number}'
+        exec(compile(code, location, 'exec'), namespace)

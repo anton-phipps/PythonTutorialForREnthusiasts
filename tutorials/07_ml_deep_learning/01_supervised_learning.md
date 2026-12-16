@@ -1,187 +1,457 @@
-# Lesson 09: Supervised Learning & Pipelines
+# Lesson 12: Supervised Learning & Pipelines
 
-## 1. Pipelines: The `tidymodels` Equivalent
-In R, `tidymodels` uses `recipes` and `workflows`. In Python, we use **Pipelines** to bundle preprocessing and modeling together. This prevents "data leakage" and makes your code cleaner.
+## Overview
+In R, `tidymodels` gives you a consistent workflow: `recipe` → `workflow` → `fit` → `predict`. In Python, **scikit-learn pipelines** play that role. They bundle preprocessing and modeling so that:
 
-### Setup
+- preprocessing is fitted only on training data (no leakage);
+- cross-validation and hyperparameter search work correctly;
+- the whole model can be saved and deployed as one object.
+
+This lesson covers regression and classification, but the workflow is the same for both.
+
+> **Fabric note:** scikit-learn runs on a single node. Train on a driver-side extract, log the model with MLflow, and write predictions to a gold Delta table for Power BI.
+
+---
+
+## 1. Setup with a built-in dataset
+`scikit-learn` ships several datasets, so this lesson works offline.
+
 ```python
-import pandas as pd
-import polars as pl
 import numpy as np
+import pandas as pd
+
+from sklearn.datasets import load_diabetes
 from sklearn.model_selection import train_test_split
 
-# Sample data
-data = {
-    'hp': [110, 175, 245, 62, 95, 123, 180, 205, 60, 113],
-    'wt': [2.62, 3.21, 3.44, 2.14, 3.15, 2.77, 3.57, 3.85, 2.32, 3.01],
-    'qsec': [16.46, 17.02, 15.84, 18.61, 19.44, 17.02, 15.5, 15.41, 18.9, 17.4],
-    'mpg': [21, 21, 14, 22, 19, 18, 14, 13, 24, 18]
-}
-df = pd.DataFrame(data)
-df_pl = pl.DataFrame(data)
+diabetes = load_diabetes(as_frame=True)
+df = diabetes.frame
 
-X = df[['hp', 'wt', 'qsec']]
-y = df['mpg']
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-
-# For Polars examples
-X_train_pl = pl.from_pandas(X_train)
-y_train_pl = pl.from_pandas(y_train.to_frame())
+print(df.shape)
+print(df.head())
+print(df["target"].describe())
 ```
+
+| Column | Meaning |
+| --- | --- |
+| `age`, `sex`, `bmi`, `bp` | Demographic and clinical measurements |
+| `s1`–`s6` | Blood serum measurements |
+| `target` | Disease progression measure (the outcome) |
+
+The features are already scaled in this dataset, but we will still use a scaler to demonstrate the pipeline pattern.
+
+---
+
+## 2. Train/test split and the leakage rule
+```python
+X = df.drop(columns="target")
+y = df["target"]
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+print(X_train.shape, X_test.shape, y_train.shape, y_test.shape)
+```
+
+**Rule:** split first, then fit every preprocessing step on `X_train` only. A pipeline enforces this automatically.
 
 ```python
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 
-# Define the pipeline: Scaling -> Modeling
-pipeline = Pipeline([
-    ('scaler', StandardScaler()),
-    ('model', RandomForestRegressor(n_estimators=100))
+baseline = Pipeline([
+    ("scaler", StandardScaler()),
+    ("model", LinearRegression()),
 ])
 
-# Fit the entire pipeline
-pipeline.fit(X_train, y_train)
-
-# Predict using the pipeline (scaling happens automatically!)
-y_pred = pipeline.predict(X_test)
+baseline.fit(X_train, y_train)
+pred = baseline.predict(X_test)
 ```
 
 ---
 
-## 2. Simple & Multiple Linear Regression
-While we covered `statsmodels` for inference, `scikit-learn` is used when your primary goal is **prediction accuracy**.
-
-### Simple Regression (One Predictor)
-**R:** `lm(mpg ~ hp, data = df)`
-
-### Python (Pandas)
+## 3. Regression metrics
 ```python
-from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 
-X = df[['hp']] # Features must be a 2D array/DataFrame
-y = df['mpg']
+rmse = mean_squared_error(y_test, pred) ** 0.5
 
-model = LinearRegression().fit(X, y)
-print(f"Intercept: {model.intercept_}, Coef: {model.coef_[0]}")
+print(f"RMSE: {rmse:.2f}")
+print(f"MAE:  {mean_absolute_error(y_test, pred):.2f}")
+print(f"R2:   {r2_score(y_test, pred):.3f}")
 ```
 
-### Python (Polars)
+| Metric | Meaning | Lower/Higher is better |
+| --- | --- | --- |
+| RMSE | Root mean squared error; penalizes large errors | Lower |
+| MAE | Mean absolute error; robust to outliers | Lower |
+| R² | Proportion of variance explained | Higher (can be negative) |
+| MAPE | Mean absolute percentage error | Lower; unstable near zero |
+
+**Scale matters:** RMSE and MAE are in the units of the target. R² is unitless but can mislead for non-linear relationships.
+
+---
+
+## 4. Comparing models
+```python
+from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import Ridge
+
+models = {
+    "linear": LinearRegression(),
+    "ridge": Ridge(alpha=1.0),
+    "random_forest": RandomForestRegressor(n_estimators=300, random_state=42),
+    "hist_gradient_boosting": HistGradientBoostingRegressor(random_state=42),
+}
+
+results = {}
+
+for name, estimator in models.items():
+    pipe = Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", estimator),
+    ])
+    pipe.fit(X_train, y_train)
+    model_pred = pipe.predict(X_test)
+
+    results[name] = {
+        "rmse": mean_squared_error(y_test, model_pred) ** 0.5,
+        "mae": mean_absolute_error(y_test, model_pred),
+        "r2": r2_score(y_test, model_pred),
+    }
+
+pd.DataFrame(results).T.sort_values("rmse")
+```
+
+Tree models do not need scaling. Including a scaler is harmless but unnecessary; it is often convenient to keep the same pipeline shape across models.
+
+### Gradient boosting with XGBoost (optional)
+XGBoost is often the strongest baseline for tabular data. It is not installed by default in this tutorial's core requirements.
+
+```python
+try:
+    from xgboost import XGBRegressor
+
+    xgb_pipe = Pipeline([
+        ("model", XGBRegressor(
+            n_estimators=300,
+            learning_rate=0.05,
+            max_depth=3,
+            subsample=0.8,
+            colsample_bytree=0.8,
+            random_state=42,
+        )),
+    ])
+    xgb_pipe.fit(X_train, y_train)
+    xgb_pred = xgb_pipe.predict(X_test)
+    print(f"XGBoost RMSE: {mean_squared_error(y_test, xgb_pred) ** 0.5:.2f}")
+except ImportError:
+    print("XGBoost is optional; install it with 'uv add xgboost'.")
+```
+
+---
+
+## 5. Cross-validation
+A single holdout split can be lucky or unlucky. Cross-validation gives a more stable estimate.
+
+```python
+from sklearn.model_selection import KFold, cross_validate
+
+cv = KFold(n_splits=5, shuffle=True, random_state=42)
+
+cv_results = cross_validate(
+    baseline,
+    X,
+    y,
+    cv=cv,
+    scoring=["neg_root_mean_squared_error", "neg_mean_absolute_error", "r2"],
+    return_train_score=True,
+)
+
+summary = pd.DataFrame({
+    "test_rmse": -cv_results["test_neg_root_mean_squared_error"],
+    "train_rmse": -cv_results["train_neg_root_mean_squared_error"],
+    "test_r2": cv_results["test_r2"],
+})
+print(summary)
+print(f"Mean test RMSE: {summary['test_rmse'].mean():.2f}")
+```
+
+If training score is much better than test score, the model is overfitting. If both are poor, it is underfitting.
+
+### Hyperparameter search
+```python
+from sklearn.model_selection import GridSearchCV
+
+param_grid = {
+    "model__n_estimators": [100, 300],
+    "model__max_depth": [None, 5, 10],
+    "model__min_samples_leaf": [1, 3],
+}
+
+search = GridSearchCV(
+    Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", RandomForestRegressor(random_state=42)),
+    ]),
+    param_grid=param_grid,
+    cv=3,
+    scoring="neg_root_mean_squared_error",
+    n_jobs=-1,
+)
+
+search.fit(X_train, y_train)
+print("Best params:", search.best_params_)
+print(f"Best CV RMSE: {-search.best_score_:.2f}")
+```
+
+For larger searches, use `RandomizedSearchCV` or Optuna. Exhaustive grids become expensive quickly.
+
+---
+
+## 6. Feature importance
+### Tree-based importance
+```python
+forest = Pipeline([
+    ("model", RandomForestRegressor(n_estimators=300, random_state=42)),
+])
+forest.fit(X_train, y_train)
+
+importance = pd.Series(
+    forest.named_steps["model"].feature_importances_,
+    index=X.columns,
+).sort_values(ascending=False)
+
+print(importance)
+```
+
+### Permutation importance (model-agnostic)
+```python
+from sklearn.inspection import permutation_importance
+
+perm = permutation_importance(
+    forest,
+    X_test,
+    y_test,
+    n_repeats=10,
+    random_state=42,
+    scoring="neg_root_mean_squared_error",
+)
+
+perm_series = pd.Series(perm.importances_mean, index=X.columns).sort_values(ascending=False)
+print(perm_series)
+```
+
+Permutation importance measures how much the model's error increases when a feature is shuffled. It is usually more trustworthy than raw tree importance when features are correlated.
+
+### Coefficients are not importance
+For linear models, a coefficient is the expected change in the target for a one-unit change in the feature, holding the others constant. With correlated predictors, coefficients can be unstable and even change sign. Use them for interpretation, not as a ranking of importance.
+
+---
+
+## 7. Classification
+Classification uses the same pipeline pattern, with different metrics.
+
+```python
+from sklearn.datasets import load_iris
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import classification_report, confusion_matrix
+
+iris = load_iris(as_frame=True).frame
+iris["petal_band"] = pd.cut(
+    iris["petal length (cm)"],
+    bins=[0, 2, 5, 10],
+    labels=["small", "medium", "large"],
+)
+
+X_iris = iris.drop(columns="target")
+y_iris = iris["target"]
+
+numeric_features = [
+    "sepal length (cm)",
+    "sepal width (cm)",
+    "petal length (cm)",
+    "petal width (cm)",
+]
+categorical_features = ["petal_band"]
+
+preprocess = ColumnTransformer([
+    ("num", StandardScaler(), numeric_features),
+    ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), categorical_features),
+])
+
+classifier = Pipeline([
+    ("preprocess", preprocess),
+    ("model", LogisticRegression(max_iter=1000)),
+])
+
+X_train_c, X_test_c, y_train_c, y_test_c = train_test_split(
+    X_iris, y_iris, test_size=0.2, random_state=42, stratify=y_iris
+)
+
+classifier.fit(X_train_c, y_train_c)
+pred_c = classifier.predict(X_test_c)
+
+print(confusion_matrix(y_test_c, pred_c))
+print(classification_report(y_test_c, pred_c))
+```
+
+### Inspect the transformed feature names
+```python
+preprocess.set_output(transform="pandas")
+preprocess.fit(X_train_c, y_train_c)
+print(preprocess.get_feature_names_out())
+```
+
+`set_output(transform="pandas")` makes scikit-learn transformers return pandas DataFrames. It is useful for debugging and for models that care about column names. It is not available for every transformer, and it can add overhead.
+
+### Class imbalance
+Accuracy is misleading when one class dominates. Prefer:
+
+- **precision / recall / F1** for the minority class;
+- **ROC AUC** for ranking;
+- **PR AUC** for rare positives;
+- **class weights** (`class_weight="balanced"`) or resampling.
+
+```python
+from sklearn.metrics import roc_auc_score
+
+# Binary example: is the flower virginica?
+binary_y = (y_iris == 2).astype(int)
+X_train_b, X_test_b, y_train_b, y_test_b = train_test_split(
+    X_iris, binary_y, test_size=0.2, random_state=42, stratify=binary_y
+)
+
+binary_clf = Pipeline([
+    ("preprocess", ColumnTransformer([
+        ("num", StandardScaler(), numeric_features),
+        ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), categorical_features),
+    ])),
+    ("model", LogisticRegression(max_iter=1000, class_weight="balanced")),
+])
+binary_clf.fit(X_train_b, y_train_b)
+scores = binary_clf.predict_proba(X_test_b)[:, 1]
+print(f"ROC AUC: {roc_auc_score(y_test_b, scores):.3f}")
+```
+
+---
+
+## 8. Polars and PyArrow inputs
+scikit-learn works with NumPy arrays and pandas DataFrames. For Polars/PyArrow, convert at the model boundary.
+
 ```python
 import polars as pl
-from sklearn.linear_model import LinearRegression
+import pyarrow as pa
 
-X = df_pl.select('hp')
-y = df_pl.select('mpg')
+df_pl = pl.from_pandas(df)
+df_arrow = pa.Table.from_pandas(df, preserve_index=False)
 
-# Convert to numpy for sklearn
-model = LinearRegression().fit(X.to_numpy(), y.to_numpy())
-print(f"Intercept: {model.intercept_}, Coef: {model.coef_[0]}")
+X_pl = df_pl.select(["bmi", "bp", "s1"]).to_numpy()
+y_pl = df_pl["target"].to_numpy()          # 1-D
+
+model_pl = LinearRegression().fit(X_pl, y_pl)
+print(model_pl.coef_)
+
+# PyArrow -> pandas for a named-feature pipeline
+df_from_arrow = df_arrow.to_pandas()
+X_arrow = df_from_arrow.drop(columns="target")
+y_arrow = df_from_arrow["target"]
+
+arrow_model = LinearRegression().fit(X_arrow[["bmi", "bp", "s1"]], y_arrow)
+print(arrow_model.coef_)
 ```
 
-### Multiple Regression (Many Predictors)
-**R:** `lm(mpg ~ hp + wt + qsec, data = df)`
-
-### Python (Pandas)
-```python
-X = df[['hp', 'wt', 'qsec']]
-model = LinearRegression().fit(X, y)
-
-# Print all coefficients
-for name, coef in zip(X.columns, model.coef_.flatten()):
-    print(f"{name}: {coef.item():.4f}")
-```
-
-### Python (Polars)
-```python
-X = df_pl.select(['hp', 'wt', 'qsec'])
-model = LinearRegression().fit(X.to_numpy(), y.to_numpy())
-
-# Print all coefficients
-for name, coef in zip(X.columns, model.coef_.flatten()):
-    print(f"{name}: {coef.item():.4f}")
-```
+**Shape warning:** `pl.select("target").to_numpy()` returns shape `(n, 1)`. Use `df_pl["target"].to_numpy()` or `.ravel()` to get a 1-D target. scikit-learn will warn or behave unexpectedly with a column-vector target.
 
 ---
 
-## 2. Tree-Based Methods
-Tree-based models are the "workhorses" of tabular data. They don't assume linearity and can capture complex interactions automatically.
-
-### Decision Trees (The Base)
-A single tree that splits data into branches.
-*   **R:** `rpart::rpart(y ~ ., data = train)`
-*   **Python:** `from sklearn.tree import DecisionTreeRegressor`
-
-### Random Forest (The Ensemble)
-A "forest" of many decision trees that vote on the outcome. This reduces overfitting.
-*   **R:** `randomForest::randomForest(y ~ ., data = train)`
-
-### Python (Pandas)
+## 9. Save and load a model
 ```python
-from sklearn.ensemble import RandomForestRegressor
+import joblib
+from pathlib import Path
+import tempfile
 
-# n_estimators is the number of trees (default is 100)
-rf = RandomForestRegressor(n_estimators=100, random_state=42)
-rf.fit(X_train, y_train)
+tmp = Path(tempfile.mkdtemp())
+model_path = tmp / "diabetes_pipeline.joblib"
 
-# Feature Importance: Which variables mattered most?
-importances = rf.feature_importances_
+joblib.dump(baseline, model_path)
+loaded = joblib.load(model_path)
+
+print(loaded.predict(X_test.head()))
 ```
 
-### Python (Polars)
-```python
-from sklearn.ensemble import RandomForestRegressor
+The pipeline stores the scaler and the model together. This is why you should not save only the fitted estimator if preprocessing is part of the model.
 
-# sklearn works best with numpy arrays from Polars
-rf = RandomForestRegressor(n_estimators=100, random_state=42)
-rf.fit(X_train_pl.to_numpy(), y_train_pl.to_numpy())
+### Version pinning
+A pickled model is tied to the library versions that created it. Record:
 
-# Feature Importance
-importances = rf.feature_importances_
-```
+- Python version;
+- scikit-learn version;
+- pandas/Polars/PyArrow versions;
+- feature schema and training data snapshot.
 
-### Gradient Boosting (XGBoost / LightGBM)
-Trees are built sequentially, each one trying to correct the errors of the previous one. This is currently the state-of-the-art for most tabular datasets.
-*   **R:** `xgboost::xgboost(data = X, label = y)`
-
-### Python (Pandas)
-```python
-from xgboost import XGBRegressor
-
-xgb = XGBRegressor(n_estimators=100, learning_rate=0.1)
-xgb.fit(X_train, y_train)
-```
-
-### Python (Polars)
-```python
-from xgboost import XGBRegressor
-
-# XGBoost also accepts numpy arrays
-xgb = XGBRegressor(n_estimators=100, learning_rate=0.1)
-xgb.fit(X_train_pl.to_numpy(), y_train_pl.to_numpy())
-```
+In Fabric, use MLflow to log the model and its environment.
 
 ---
 
-## 3. The "Fit/Predict" Workflow vs. R
-One major difference R users notice is that Scikit-learn requires you to **explicitly split your data** into features (X) and target (y), and then into Training and Testing sets.
-
-| Task | R (Base/Tidy) | Python (Scikit-learn) |
+## 10. R (tidymodels) → scikit-learn map
+| Task | tidymodels | scikit-learn |
 | --- | --- | --- |
-| Formula | `y ~ x1 + x2` | No formula. Use `X = df[['x1', 'x2']]` |
-| Split | `rsample::initial_split(df)` | `train_test_split(X, y, test_size=0.2)` |
-| Train | `fit(model, formula, data)` | `model.fit(X_train, y_train)` |
-| Predict | `predict(model, new_data)` | `model.predict(X_test)` |
+| Define preprocessing | `recipe(y ~ ., data)` | `Pipeline`, `ColumnTransformer` |
+| Scale numeric | `step_normalize()` | `StandardScaler()` |
+| Encode categorical | `step_dummy()` | `OneHotEncoder()` |
+| Impute | `step_impute_median()` | `SimpleImputer(strategy="median")` |
+| Model | `linear_reg()` / `rand_forest()` | `LinearRegression()` / `RandomForestRegressor()` |
+| Workflow | `workflow()` | `Pipeline()` |
+| Fit | `fit(workflow, data)` | `pipeline.fit(X_train, y_train)` |
+| Predict | `predict(fit, new_data)` | `pipeline.predict(X_new)` |
+| Resample | `vfold_cv()` | `KFold()`, `cross_validate()` |
+| Tune | `tune_grid()` | `GridSearchCV()`, `RandomizedSearchCV()` |
+| Metrics | `yardstick::metrics()` | `sklearn.metrics` |
+
+---
+
+## 11. Supervised learning in Microsoft Fabric
+| Task | Recommendation |
+| --- | --- |
+| Train on a medium extract | Pull to pandas/Polars, use scikit-learn |
+| Train on a large table | Use Spark ML or aggregate features in Spark first |
+| Track experiments | MLflow in a Fabric notebook |
+| Register the model | Fabric MLflow model registry |
+| Batch score | Notebook/pipeline reads gold Delta, scores, writes predictions |
+| Serve predictions to Power BI | Store predictions in a Delta table; Power BI reads the table |
+| Monitor drift | Compare input distributions and error over time; schedule a notebook |
+
+```python
+# Guarded MLflow logging pattern for a Fabric notebook
+try:
+    import mlflow
+
+    with mlflow.start_run(run_name="diabetes-baseline"):
+        mlflow.log_params({"model": "linear", "test_size": 0.2})
+        mlflow.log_metric("rmse", float(rmse))
+        mlflow.sklearn.log_model(baseline, "model")
+    print("Logged to MLflow")
+except Exception as exc:
+    print(f"MLflow is optional outside Fabric: {exc}")
+```
 
 ---
 
 ## 🏆 Challenge Exercise: The House Price Predictor
-1.  **Data:** Use the `diamonds` dataset from `seaborn`.
-2.  **Task:** Predict `price` using `carat`, `depth`, `table`, `x`, `y`, and `z`.
-3.  **Step 1:** Perform a Simple Linear Regression using only `carat`.
-4.  **Step 2:** Perform a Multiple Linear Regression using all numeric features.
-5.  **Step 3:** Train a **RandomForestRegressor** and compare the R-squared score on a 20% test set with the linear models.
-6.  **Step 4:** Which model performed best? Why do you think that is?
+Using a regression dataset (the `diamonds` dataset from Seaborn works well if it is cached):
+1. Predict `price` using `carat`, `depth`, `table`, `x`, `y`, and `z`.
+2. **Step 1:** Fit a simple linear regression using only `carat`.
+3. **Step 2:** Fit a multiple regression using all numeric features.
+4. **Step 3:** Train a `RandomForestRegressor` and compare test RMSE and R².
+5. **Step 4:** Add a categorical feature (for example, `cut`) with `OneHotEncoder` inside a `ColumnTransformer`.
+6. **Step 5:** Use 5-fold cross-validation to compare the models.
+7. **Step 6:** Save the best pipeline with `joblib`.
+8. **Fabric bonus:** log the best model and metrics to MLflow, then write predictions to a Delta table.
 
 ---
+
 [⬅️ Previous](../06_bayesian/01_pymc_intro.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_unsupervised_learning.md)

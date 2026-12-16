@@ -1,11 +1,15 @@
-# Block 1
-import streamlit as st
-import pandas as pd
-import numpy as np
+"""Auto-generated from tutorials/08_advanced_topics/04_local_ui.md. Do not edit by hand."""
 
-st.title("My Research Dashboard")
-n_points = st.slider("Select number of points", 10, 1000, 100)
+# Source: tutorials/08_advanced_topics/04_local_ui.md
+# Regenerate with: python scripts/extract_tests.py
 
-data = pd.DataFrame({'x': np.random.randn(n_points), 'y': np.random.randn(n_points)})
-st.scatter_chart(data)
+BLOCKS: list[tuple[int, str]] = [
+]
 
+
+def test_tutorial_blocks():
+    """Execute every Python block in document order."""
+    namespace: dict = {'__name__': '__main__'}
+    for line_number, code in BLOCKS:
+        location = f'{__file__}:{line_number}'
+        exec(compile(code, location, 'exec'), namespace)

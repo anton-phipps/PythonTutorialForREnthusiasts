@@ -1,0 +1,47 @@
+# Core dependencies for the Python for Tidy R Users tutorial.
+# Python 3.11+ recommended (3.12 is the tested baseline).
+#
+# Install:
+#   python -m pip install -r requirements.txt
+#
+# Optional extras (plotnine, xgboost, deltalake, streamlit, ...):
+#   python -m pip install -r requirements-optional.txt
+
+# --- DataFrames and columnar data ---
+pandas>=2.2,<3.0
+polars>=1.9,<2.0
+pyarrow>=18.0,<20.0
+numpy>=1.26,<3.0
+
+# --- Visualization ---
+matplotlib>=3.9,<4.0
+seaborn>=0.13,<0.14
+plotly>=5.24,<7.0
+
+# --- Statistics and machine learning ---
+# statsmodels 0.14.x imports a private SciPy helper removed in SciPy 1.18,
+# so keep SciPy below 1.18 until statsmodels declares compatibility.
+scipy>=1.13,<1.18
+statsmodels>=0.14.4,<0.16
+scikit-learn>=1.5,<2.0
+
+# --- Bayesian modeling ---
+pymc>=5.16
+arviz>=0.20
+
+# --- Deep learning (CPU wheels are fine for the tutorial) ---
+torch>=2.4
+
+# --- Databases and APIs ---
+SQLAlchemy>=2.0,<3.0
+requests>=2.32,<3.0
+
+# --- Notebooks and utilities ---
+jupyterlab>=4.0
+ipykernel>=6.29
+joblib>=1.4
+rich>=13.0
+
+# --- Testing and quality ---
+pytest>=8.0
+ruff>=0.6

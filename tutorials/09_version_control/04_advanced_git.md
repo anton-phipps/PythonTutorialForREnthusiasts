@@ -1,101 +1,287 @@
-# Lesson 19: Advanced Git & The Power User's Toolkit
+# Lesson 22: Advanced Git for Analysts
 
 ## Overview
-Once you master the basics of branching and merging, you'll eventually encounter scenarios where the standard workflow isn't enough. This lesson covers "Power User" features that help you manage messy history, debug complex issues, and understand how Git works under the hood.
+This lesson covers the tools you reach for when the simple workflow is not enough: stashing interruptions, rewriting local history, undoing published changes, finding the commit that broke the build, and tagging a reproducible release.
 
-## 1. Managing Temporary Work: `git stash`
-Sometimes you're in the middle of a change but need to switch branches immediately (e.g., to fix a production bug). You don't want to commit "half-finished" code.
+Use these commands deliberately. Most are safe; a few rewrite history, and those require care.
 
-### 💡 Real-World Scenario: The Sudden Interruption
-**Anton** is deep in the "zone," refactoring a messy data ingestion script for the **"API Integration"** task. He's changed 20 lines, and the code currently won't even run. Suddenly, **Alex** calls: "The production dashboard is down! We need you to check the `production` branch immediately."
+---
 
-*   **The Problem:** Anton can't commit his broken code, but Git won't let him switch branches with uncommitted changes that would be overwritten.
-*   **The Solution:** Anton runs `git stash`. His changes are safely tucked away, and his working directory is clean. He switches to `production`, fixes the dashboard, then switches back and run `git stash pop`. His "half-finished" work is restored exactly as it was.
+## 1. Stashing work in progress
+`git stash` saves uncommitted changes and cleans the working tree, so you can switch tasks without committing half-finished code.
 
-*   **`git stash`**: Takes your uncommitted changes and "hides" them in a temporary storage area.
-*   **`git stash pop`**: Brings your changes back and removes them from the stash.
-*   **`git stash list`**: Shows all your saved stashes.
-
-## 2. Rewriting History: Rebase vs. Merge
-While `git merge` combines branches by creating a "merge commit," `git rebase` takes your changes and "replays" them on top of another branch.
-
-*   **Why Rebase?** It keeps a perfectly linear project history. Instead of having "spaghetti" lines in your history graph, it looks like a single straight line.
-*   **The Golden Rule:** Never rebase branches that have been pushed to a shared repository. It changes the history of the branch, which can confuse your teammates.
-
-### Amending the Last Commit
-Made a typo in your last commit message or forgot to add a small file?
 ```bash
-git commit --amend -m "Corrected message"
+git stash push -m "WIP: county join refactor"
+git switch production
+# fix the urgent bug
+git switch feature/county-join
+git stash list
+git stash pop           # apply and drop the most recent stash
 ```
 
-## 3. Undoing Changes: Reset, Revert, and Restore
-Git provides several ways to "go back," depending on how much history you want to change.
+| Command | Effect |
+| --- | --- |
+| `git stash` | Save tracked changes (and staged changes) |
+| `git stash push -m "msg"` | Save with a description |
+| `git stash -u` | Include untracked files |
+| `git stash list` | Show saved stashes |
+| `git stash show -p stash@{0}` | Inspect a stash |
+| `git stash apply stash@{0}` | Apply but keep the stash |
+| `git stash pop` | Apply and drop the stash |
+| `git stash drop stash@{0}` | Delete a stash |
+| `git stash branch <name>` | Create a branch from a stash |
 
-| Command | What it does | Risk Level | When to use it |
-| --- | --- | --- | --- |
-| `git restore` | Discards uncommitted changes in a file. | Low | "I messed up my current edits and want to start over." |
-| `git revert` | Creates a NEW commit that undoes a previous one. | Safe | "I pushed a bug to the team and need to fix it safely." |
-| `git reset` | Moves the branch back in time, deleting history. | **DANGEROUS** | "I'm working alone and want to pretend those last 3 commits never happened." |
-
-*   **`git checkout <file>` / `git restore <file>`**: Discards local changes to a file and brings it back to its state in the last commit.
-*   **`git revert <commit_id>`**: Creates a *new* commit that does the exact opposite of a previous commit. This is the safest way to undo changes on shared branches.
-*   **`git reset --hard <commit_id>`**: Forcefully moves the branch back to a specific point in time, deleting all work after that point. **Use with extreme caution.**
-
-## 4. Debugging & Inspection Tools
-
-### `git blame`: Who changed this?
-If you find a confusing line of code, `git blame <filename>` shows you exactly who wrote every line and in which commit. It's not for "blaming" people; it's for finding the context and the original ticket/PR.
-
-### `git bisect`: Finding the Needle in the Haystack
-If a bug appeared but you don't know which of the last 50 commits caused it, `git bisect` uses binary search to find the culprit:
-
-### 💡 Real-World Scenario: Finding the "Breaking" Change
-**Anton** hasn't run the main analysis script for the **"Longitudinal Study"** in a week. Today, it fails with a strange `MemoryError`. He knows it worked fine last Monday, but he's made dozens of small commits since then.
-
-*   **The Manual Way:** Anton could manually check out every 5th commit and try to run the script. That could take all afternoon.
-*   **The `bisect` Way:** Anton tells Git "it worked at commit `ABC` and it's broken at commit `XYZ`." Git will automatically jump to the middle commit. Anton tests it. If it's "good," Git knows the bug is in the second half. If "bad," it's in the first half. He'll find the exact commit that introduced the bug in just a few steps!
-
-1.  Tell Git a "good" commit (where the bug didn't exist).
-2.  Tell Git a "bad" commit (the current one).
-3.  Git will check out a commit in the middle. You test it and tell Git "good" or "bad."
-4.  Git repeats until it finds the exact commit that introduced the bug.
-
-### `git reflog`: The Ultimate Safety Net
-If you accidentally delete a branch or perform a bad `reset`, Git keeps a log of every movement of the "HEAD" pointer for about 30 days. `git reflog` allows you to find the ID of a "lost" commit and recover it.
-
-## 5. Picking Specific Changes: `git cherry-pick`
-Imagine a teammate has a commit on their branch that fixes a bug you're experiencing, but you don't want to merge their *entire* branch. `git cherry-pick <commit_id>` lets you grab just that one specific commit and apply it to your current branch.
-
-### 💡 Real-World Scenario: Borrowing a Fix
-**Ashmita** is working on a massive new feature on the `ashmita-experimental` branch for the **"Neural Network Optimization"** task. While doing that, she found and fixed a bug in the shared `utils.py` file that is also causing **Anton** problems in his **"Data Prep"** task.
-
-*   **The Problem:** Anton wants Ashmita's bug fix, but he definitely DON'T want all her experimental, half-finished neural network code.
-*   **The Solution:** Anton finds the ID of Ashmita's specific bug-fix commit and run `git cherry-pick <commit_id>`. Now he has the fix, and none of the experiments.
-
-## 6. Versioning for Reproducibility: `git tag`
-For researchers like **Anton** and **Ashmita**, being able to say "this is the exact code used for the June 2024 Report" is vital for reproducibility.
-
-*   **`git tag -a v1.0 -m "Final version for Lancet Submission"`**: Creates a permanent label for the current commit.
-*   **`git push origin v1.0`**: Sends the tag to GitHub.
-
-Even if you continue working and make 100 more commits, you can always jump back to `v1.0` to see exactly what you did for that specific report.
-
-## 7. Git Internals: Content-Addressable Storage
-Under the hood, Git is essentially a simple Key-Value database.
-*   **Blobs:** Stores file content.
-*   **Trees:** Stores directory structures (mapping filenames to Blobs).
-*   **Commits:** Stores metadata (author, date, message) and a pointer to a Tree.
-Everything is indexed by a **SHA-1 Hash**. If even one character in a file changes, its Hash changes, which is why Git is so good at ensuring data integrity.
+Stashes are local and easy to forget. For anything longer than an afternoon, commit to a WIP branch instead.
 
 ---
 
-## 🏆 Summary Checklist
-To be truly competent in Git, you should be able to explain:
-1.  The difference between **merging** (preserving history) and **rebasing** (linearizing history).
-2.  How to use the **stash** to manage interruptions.
-3.  When to use **revert** (safe) vs. **reset** (dangerous).
-4.  How **bisect** can save hours of debugging time.
-5.  What a **SHA-1 Hash** represents in the context of a commit.
+## 2. Amending and rewriting local commits
+### Amend the last commit
+```bash
+git add forgotten_file.py
+git commit --amend --no-edit          # keep the message
+git commit --amend -m "Better message"  # change the message
+```
+
+Amending creates a **new commit ID**. Only amend commits that have not been pushed to a shared branch.
+
+### Interactive rebase
+```
+git rebase -i HEAD~3
+```
+
+In the editor you can:
+
+| Action | Meaning |
+| --- | --- |
+| `pick` | Keep the commit |
+| `reword` | Change the message |
+| `edit` | Stop to amend the commit |
+| `squash` | Combine into the previous commit, edit the message |
+| `fixup` | Combine into the previous commit, discard this message |
+| `drop` | Remove the commit |
+
+Use interactive rebase to clean up a messy feature branch **before** opening a PR.
+
+### Rebase onto the latest `main`
+```bash
+git fetch origin
+git switch feature/my-work
+git rebase origin/main
+```
+
+**Golden rule:** never rebase a branch that others have pulled. Rebase your own unpublished work; merge shared branches.
 
 ---
+
+## 3. Undoing changes
+| Command | Scope | Safe on shared branches? |
+| --- | --- | --- |
+| `git restore <file>` | Discard uncommitted edits | Yes (local only) |
+| `git restore --staged <file>` | Unstage | Yes (local only) |
+| `git revert <commit>` | Create a new inverse commit | **Yes** |
+| `git reset --soft <commit>` | Move the branch, keep changes staged | Local only |
+| `git reset --mixed <commit>` | Move the branch, keep changes unstaged | Local only |
+| `git reset --hard <commit>` | Move the branch, discard changes | **Dangerous** |
+
+### Revert a published commit
+```bash
+git revert <commit>
+git push
+```
+
+Revert preserves history, so it is the correct way to undo something already on `main`.
+
+### Recover a bad local reset
+`git reflog` records where `HEAD` has been:
+
+```bash
+git reflog
+git reset --hard HEAD@{2}
+```
+
+Reflog entries are kept for about 30 days by default. This is the safety net for mistakes that have not been garbage-collected.
+
+---
+
+## 4. Finding the commit that broke things
+### `git blame`
+```bash
+git blame -L 40,60 src/cleaning.py
+```
+
+`blame` shows the last commit that touched each line. It is for finding context (the PR, ticket, and author), not for assigning fault.
+
+### `git bisect`
+`bisect` performs a binary search over commits.
+
+```bash
+git bisect start
+git bisect bad                 # current commit is broken
+git bisect good v1.2.0         # known good tag/commit
+# Git checks out a middle commit; run your test:
+pytest tests/test_pipeline.py
+git bisect good                # or: git bisect bad
+# repeat until Git identifies the first bad commit
+git bisect reset
+```
+
+Automate it with a script that exits `0` for good and `1` for bad:
+
+```bash
+git bisect run pytest -q tests/test_pipeline.py
+```
+
+With 100 commits, bisect needs about 7 tests instead of 100.
+
+### `git log` search
+```bash
+git log --oneline --grep="county"
+git log -S "pd.to_numeric" --oneline      # commits that changed the number of occurrences
+git log -p -- src/cleaning.py
+```
+
+---
+
+## 5. Cherry-picking
+Apply one specific commit to your current branch:
+
+```bash
+git cherry-pick <commit>
+```
+
+This is useful when a bug fix landed on another branch and you need it now, without merging unrelated work.
+
+```bash
+# If there is a conflict:
+#   edit the files, then
+git add <file>
+git cherry-pick --continue
+```
+
+Cherry-picking duplicates the change under a new commit ID. If you later merge the original branch, Git usually recognizes the duplicate content, but not always. Prefer merging when possible.
+
+---
+
+## 6. Tags and reproducible releases
+A **tag** is a permanent label for a commit, commonly used for releases or report snapshots.
+
+```bash
+# Annotated tag (recommended; stores author, date, message)
+git tag -a v1.0.0 -m "Code used for the June 2024 report"
+
+# List tags
+git tag
+
+# Push a tag
+git push origin v1.0.0
+
+# Push all tags
+git push --tags
+
+# Check out the code at a tag (detached HEAD)
+git switch --detach v1.0.0
+```
+
+Semantic versioning is a useful convention: `MAJOR.MINOR.PATCH`.
+
+| Change | Version bump |
+| --- | --- |
+| Breaking change to the analysis interface | MAJOR |
+| New analysis or feature, backward compatible | MINOR |
+| Bug fix or documentation | PATCH |
+
+For a research report, tag the exact commit and record the tag in the report, alongside the data snapshot and environment.
+
+---
+
+## 7. Worktrees
+A **worktree** lets you check out another branch in a separate directory without cloning the repository again.
+
+```bash
+git worktree add ../project-hotfix hotfix/prod-bug
+cd ../project-hotfix
+# work, commit, then remove
+cd ../project
+git worktree remove ../project-hotfix
+```
+
+This is ideal when you need to run a long notebook on one branch while editing another, or when a production fix cannot wait.
+
+---
+
+## 8. Configuration that pays off
+```bash
+# Better conflict context
+git config --global merge.conflictstyle zdiff3
+
+# Reuse recorded conflict resolutions
+git config --global rerere.enabled true
+
+# Auto-correct mistyped commands
+git config --global help.autocorrect 10
+
+# Sensible pull behavior
+git config --global pull.ff only
+
+# Sign commits (if your organization requires it)
+git config --global commit.gpgsign true
+```
+
+### Aliases
+```bash
+git config --global alias.lg "log --oneline --graph --decorate --all"
+git config --global alias.st "status --short --branch"
+git config --global alias.last "show --stat --oneline HEAD"
+```
+
+---
+
+## 9. Git internals in one page
+Git is a content-addressed key-value store.
+
+| Object | Stores |
+| --- | --- |
+| **Blob** | File content |
+| **Tree** | Directory listing: names → blobs/trees |
+| **Commit** | Tree hash, parent commit(s), author, committer, message |
+| **Tag** | Annotated tag object pointing to a commit |
+
+Every object is named by a hash of its content. If one byte changes, the hash changes, which is why history is tamper-evident.
+
+```bash
+git cat-file -t HEAD       # commit
+git cat-file -p HEAD       # show the commit object
+git rev-parse HEAD         # full hash
+```
+
+Modern Git uses SHA-256 in some configurations, but the principle is the same.
+
+---
+
+## 10. Advanced Git in a Fabric/Azure DevOps context
+| Need | Command or practice |
+| --- | --- |
+| Isolate a risky notebook change | Feature branch + feature workspace |
+| Fix production during an experiment | `git stash` or a second worktree |
+| Undo a bad merge on `main` | `git revert -m 1 <merge-commit>` |
+| Tag a released report | Annotated tag + note the data snapshot |
+| Find a regression across many commits | `git bisect run` with a notebook/pytest check |
+| Keep a clean PR | Interactive rebase before review |
+
+Fabric syncs item definitions on commit. Treat a workspace commit like any other commit: small, reviewed, and never containing secrets.
+
+---
+
+## 🏆 Challenge Exercise: The Rescue Mission
+1. In a scratch repository, create 10 commits that append one line to `log.txt`.
+2. Introduce a deliberate failure in commit 6 (for example, a script that raises).
+3. Use `git bisect` to identify commit 6.
+4. Use `git revert` to undo it, then confirm the script runs.
+5. Create a tag `v0.1.0` on the fixed commit.
+6. **Bonus:** use `git reflog` to recover a commit after a `git reset --hard`.
+7. **Bonus:** use `git worktree` to check out an old tag in a separate directory while keeping your current branch intact.
+
+---
+
 [⬅️ Previous](03_collaboration.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../10_sharing/01_quarto.md)

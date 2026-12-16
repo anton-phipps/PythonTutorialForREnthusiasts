@@ -1,106 +1,234 @@
-# Lesson 17: Branching and Merging
+# Lesson 20: Branching and Merging
 
 ## Overview
-One of Git's most powerful features is **branching**. Branching allows you to step away from the "main" version of your code to try a new model, experiment with a different visualization, or fix a bug without affecting your stable analysis.
+A **branch** is a movable pointer to a commit. Creating one is instant and cheap, so branches are the normal way to isolate work: a new model, a risky refactor, a bug fix, or an experiment you may throw away.
 
-## 1. What is a Branch?
-Think of a branch as a parallel universe. You can make changes in one universe without affecting the others. When you are happy with your changes, you can "merge" them back into the main universe.
+The branch you commit to does not change *what* the work is; it changes *where the history lives* until you merge it.
 
-### 💡 Real-World Scenario: The "What-If" Analysis
-**Anton** has a working task **"Linear Model for Crop Yield"** in the pipeline. He reads about a fancy new Random Forest approach and wants to see if it performs better. 
+---
 
-*   **The Risk:** If Anton modifies his existing script and the new approach doesn't work, he's spent the whole afternoon breaking a working model that **Alex** is expecting to see tomorrow.
-*   **The Solution:** Anton creates a branch called `experiment-random-forest`. He does all his work there. If it's a failure, he just deletes the branch and goes back to `main` like nothing happened. If it's a success, he shows it to Alex and merges it!
+## 1. Why branch?
+### Scenario: the risky experiment
+You have a working crop-yield model on `main`. You want to try gradient boosting. If you edit `main` directly and the experiment fails, you have to reconstruct the working model from memory.
 
-### 💡 Real-World Scenario: The Emergency Bug Fix
-**Ashmita** is halfway through a three-day pipeline task **"Refactor Visualization Code."** Suddenly, **Alex** finds a critical error in the data cleaning script on the `main` branch that needs to be fixed *now* for a client meeting.
-
-*   **The Problem:** Ashmita's current files are a mess of half-finished visualization code. She can't just fix the bug and commit everything together.
-*   **The Solution:** 
-    1.  Ashmita saves her visualization work on its own branch (e.g., `feature-new-plots`).
-    2.  She switches back to `main`.
-    3.  She creates a tiny branch called `fix-cleaning-bug`.
-    4.  She fixes the bug, merges it into `main`, and pushes it.
-    5.  She switches back to `feature-new-plots` and continues her work exactly where she left off.
-
-### Key Commands
-*   `git branch`: List available branches.
-*   `git branch <name>`: Create a new branch.
-*   `git checkout <name>` (or `git switch <name>`): Move to a branch.
-*   `git checkout -b <name>`: Create and switch in one step.
-
-### 💡 Pro-Tip: Branch Naming Conventions
-In a team with **Alex**, **Ashmita**, and **Anton**, it's helpful to name branches so everyone knows who is working on what. A common pattern is `initials/task-description`:
-*   `aa/census-cleaning` (Anton)
-*   `as/neural-net-fix` (Ashmita)
-*   `aj/lead-review` (Alex)
-
-## 2. The Branching Workflow
-Imagine you want to try a new Bayesian model but don't want to break your current linear regression script.
+With a branch:
 
 ```bash
-# 1. Create a new branch for the experiment
-git checkout -b experiment-bayesian-model
+git switch -c experiment-gradient-boosting
+# edit, commit, test
+git switch main          # working model is untouched
+```
 
-# 2. Work on your files...
-# (Edit model.py)
+If the experiment fails, delete the branch. If it succeeds, merge it.
 
-# 3. Commit your experimental changes
+### Scenario: the urgent fix
+You are halfway through a visualization refactor when a client reports a broken data-cleaning step. You do not want to commit half-finished plotting code.
+
+```bash
+git stash                          # park current edits
+git switch -c fix-county-join
+# fix, test, commit
+git switch main
+git merge --no-ff fix-county-join
+git push
+git switch feature-new-plots
+git stash pop                      # resume exactly where you left off
+```
+
+---
+
+## 2. Core branch commands
+| Task | Modern command | Older command |
+| --- | --- | --- |
+| List local branches | `git branch` | — |
+| List all branches | `git branch -a` | — |
+| Create a branch | `git branch <name>` | — |
+| Create and switch | `git switch -c <name>` | `git checkout -b <name>` |
+| Switch branch | `git switch <name>` | `git checkout <name>` |
+| Rename current branch | `git branch -m <new>` | — |
+| Delete merged branch | `git branch -d <name>` | — |
+| Force-delete unmerged | `git branch -D <name>` | — |
+| See merged branches | `git branch --merged main` | — |
+
+`git switch` and `git restore` were introduced to separate "change branches" from "change files"; `git checkout` still does both, which is why it is easy to misuse.
+
+### Naming conventions
+Use a short prefix that communicates intent:
+
+```text
+feature/polars-pipeline
+fix/county-join
+experiment/gradient-boosting
+docs/fabric-setup
+```
+
+Team-specific patterns such as `initials/task-description` are fine; consistency matters more than the exact scheme.
+
+---
+
+## 3. A complete branching workflow
+```bash
+# 1. Start from an up-to-date main
+git switch main
+git pull --ff-only
+
+# 2. Create a feature branch
+git switch -c feature/bayesian-model
+
+# 3. Work and commit in small steps
 git add model.py
-git commit -m "Draft Bayesian model implementation"
+git commit -m "Add Bayesian model skeleton"
+git add tests/test_model.py
+git commit -m "Add prior predictive test"
 
-# 4. Switch back to the main branch to do other work
-git checkout main
+# 4. Push the branch so others can see it
+git push -u origin feature/bayesian-model
+
+# 5. Open a pull request (Lesson 21)
 ```
 
-## 3. Merging
-Once your experiment is successful, you want to bring those changes back into your `main` branch.
+`-u` (or `--set-upstream`) links the local branch to the remote branch, so later `git push` and `git pull` need no arguments.
+
+---
+
+## 4. Merging
+Merging integrates another branch into the current one.
 
 ```bash
-# 1. Make sure you are on the 'main' branch
-git checkout main
-
-# 2. Merge the experiment branch
-git merge experiment-bayesian-model
+git switch main
+git pull --ff-only
+git merge feature/bayesian-model
 ```
 
-## 4. Handling Merge Conflicts
-Sometimes, you change the same line of code in two different branches. Git won't know which one to keep and will create a **merge conflict**.
+### Fast-forward vs. merge commit
+| Situation | Result |
+| --- | --- |
+| `main` has not moved since the branch was created | **Fast-forward**: `main` simply moves forward |
+| `main` has new commits | **Three-way merge**: Git creates a merge commit with two parents |
+| You pass `--no-ff` | Always create a merge commit, preserving the branch shape |
 
-### 💡 Real-World Scenario: The Conflict
-**Anton** and **Ashmita** both edit the "Year" column processing in `clean.py`.
-*   **Anton's branch:** `year = int(row[0])`
-*   **Ashmita's branch:** `year = pd.to_numeric(row[0])`
+```bash
+# Preserve an explicit record that a feature branch existed
+git merge --no-ff feature/bayesian-model -m "Merge Bayesian model experiment"
+```
 
-When **Alex** tries to merge them, Git stops and says: "I don't know which one is right!"
+`--no-ff` is common on teams that want each feature visible as a distinct unit in history.
 
-Git will mark the file like this:
+### Abort a merge
+```bash
+git merge --abort
+```
+
+---
+
+## 5. Merge conflicts
+A conflict happens when both branches change the **same lines** of the same file, or when one deletes a file the other modifies. Git stops and asks you to decide.
+
 ```text
 <<<<<<< HEAD
-year = int(row[0])  # Anton's version
+year = int(row[0])
 =======
-year = pd.to_numeric(row[0])  # Ashmita's version
->>>>>>> as/neural-net-fix
+year = pd.to_numeric(row[0], errors="coerce")
+>>>>>>> feature/polars-pipeline
 ```
 
-**How to Fix It (Step-by-Step):**
-1.  **Don't Panic:** A conflict is not a "bug"; it's Git asking for a human decision.
-2.  **Talk to the Team:** Anton and Ashmita should decide which line is better. (In this case, Ashmita's `pd.to_numeric` is safer for analysts).
-3.  **Edit the File:** Delete the markers (`<<<<`, `====`, `>>>>`) and the line you don't want.
-    *   *Corrected file:* `year = pd.to_numeric(row[0])`
-4.  **Save and Stage:** Run `git add clean.py`.
-5.  **Finish the Merge:** Run `git commit`. Git will automatically suggest a "Merge branch..." message. Save and exit.
+### Resolve step by step
+1. **Do not panic.** A conflict is a request for a decision, not a corrupt repository.
+2. **Talk to the other author** if the intent is unclear.
+3. **Edit the file** to the correct final content and delete the markers (`<<<<<<<`, `=======`, `>>>>>>>`).
+4. **Stage the resolution:** `git add <file>`.
+5. **Finish:** `git commit` (Git pre-fills a merge message) or `git merge --continue`.
+6. **Verify:** run the tests before pushing.
+
+```bash
+git status                 # lists conflicted paths
+git diff --name-only --diff-filter=U
+```
+
+### Useful conflict tools
+```bash
+git config --global merge.conflictstyle zdiff3   # shows the common ancestor
+git mergetool                                    # open a 3-way merge tool
+```
+
+VS Code, JetBrains, and RStudio all provide visual conflict editors.
+
+---
+
+## 6. Keeping a branch current
+Long-lived branches drift. Two options:
+
+### Merge `main` into your branch
+```bash
+git switch feature/bayesian-model
+git merge main
+```
+This adds a merge commit but never rewrites published history.
+
+### Rebase onto `main`
+```bash
+git switch feature/bayesian-model
+git fetch origin
+git rebase origin/main
+```
+
+Rebase replays your commits on top of the latest `main`, producing a linear history. It rewrites commit IDs.
+
+**Golden rule:** never rebase a branch that others have pulled. Rebase your own feature branch; merge shared branches.
+
+### Resolve rebase conflicts
+```bash
+# edit the conflicted files, then:
+git add <file>
+git rebase --continue
+
+# or bail out entirely:
+git rebase --abort
+```
+
+---
+
+## 7. Branching in Azure DevOps, GitHub, and Fabric
+| Platform | Typical flow |
+| --- | --- |
+| **GitHub** | Feature branch → Pull Request → review → squash/merge into `main` |
+| **Azure DevOps** | Feature branch → Pull Request → branch policies (build, reviewer) → merge |
+| **Fabric** | Feature workspace connected to a feature branch → PR → merge → update workspace |
+
+Branch policies worth enabling:
+
+- Require a pull request before merging to `main`.
+- Require at least one reviewer.
+- Require a successful build/test check.
+- Require the branch to be up to date before merging.
+- Delete the source branch after merge.
+
+### Fabric-specific note
+Fabric Git integration syncs **item definitions**, not data. A feature workspace gives you an isolated place to change notebooks and semantic models without disturbing the production workspace. Merge the branch, then update the production workspace from `main`.
+
+---
+
+## 8. R → Git branch map
+| Goal | RStudio | Command line |
+| --- | --- | --- |
+| New branch | New Branch button | `git switch -c <name>` |
+| Switch branch | Branch dropdown | `git switch <name>` |
+| Merge | Merge into current | `git merge <name>` |
+| Delete branch | Delete button | `git branch -d <name>` |
+| Resolve conflict | Conflict editor | Edit, `git add`, `git commit` |
 
 ---
 
 ## 🏆 Challenge Exercise: Branching Out
-1.  In your repo from Lesson 16, create a new branch called `feature-greeting`.
-2.  Switch to that branch.
-3.  Add a new file `greet.py` that asks for a user's name and prints it.
-4.  Commit the new file.
-5.  Switch back to `main`. Is `greet.py` still there? (It shouldn't be!)
-6.  Merge `feature-greeting` into `main`.
-7.  Verify that `greet.py` is now available on the `main` branch.
+1. In your Lesson 19 repository, create `feature-greeting` with `git switch -c`.
+2. Add `greet.py` that asks for a name and prints a greeting. Commit it.
+3. Switch back to `main`. Confirm `greet.py` is not present.
+4. Add a different file on `main` and commit it.
+5. Merge `feature-greeting` into `main` with `--no-ff`.
+6. Inspect the graph with `git log --oneline --graph --all`.
+7. **Conflict drill:** create two branches that edit the same line of `greet.py`, merge one, then merge the other, and resolve the conflict.
+8. **Bonus:** repeat the exercise using `git rebase` instead of `git merge` and compare the history.
 
 ---
+
 [⬅️ Previous](01_git_basics.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](03_collaboration.md)

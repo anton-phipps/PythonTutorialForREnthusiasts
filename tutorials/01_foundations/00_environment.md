@@ -1,77 +1,212 @@
 # Lesson 00: Environment & Package Management
 
 ## Overview
-For R users, the transition to Python often feels like moving from a well-manicured garden (CRAN/RStudio) to the wild west. In R, `install.packages()` is usually all you need. In Python, you have multiple ways to manage libraries and "environments."
+For R users, moving to Python can feel like leaving a well-manicured garden (CRAN + RStudio) for a much larger, less standardized ecosystem. In R, `install.packages()` is usually all you need. In Python you have several package managers, several ways to isolate projects, and—in Microsoft Fabric—a managed runtime that you do **not** fully control.
 
-## 1. Why Environments Matter
-In R, you typically have one global library (or one per R version). In Python, projects often require different versions of the same library. To avoid "DLL Hell," we use **Virtual Environments**.
+This lesson sets up a reproducible environment that will work for the rest of the tutorial and maps cleanly onto Fabric notebooks.
 
-### The R Way vs. The Python Way
+> **Fabric-first mindset:** everything you install locally should have a Fabric equivalent. Local environments are for development; Fabric **Environments** and `%pip install` are how the same code runs in the service.
+
+---
+
+## 1. Why environments matter
+In R you typically have one library per R version. In Python, different projects often need different versions of the same package (for example, one project needs `pandas 2.2`, another needs `pandas 3.x`). Installing everything globally is the fastest route to "works on my machine" bugs.
+
 | Feature | R | Python |
 | --- | --- | --- |
-| **Package Repository** | CRAN | PyPI (Python Package Index) |
-| **Installation** | `install.packages("dplyr")` | `pip install pandas` |
-| **Loading** | `library(dplyr)` | `import pandas as pd` |
-| **Isolation** | `renv` (Optional) | `venv`, `conda`, `uv` (Essential) |
+| Package repository | CRAN / Bioconductor | PyPI (Python Package Index) |
+| Install | `install.packages("dplyr")` | `pip install pandas` |
+| Load | `library(dplyr)` | `import pandas as pd` |
+| Isolation | `renv` (recommended) | `venv`, `uv`, `conda` (essential) |
+| Lock file | `renv.lock` | `uv.lock`, `requirements.txt`, `conda-lock` |
+| Project metadata | `DESCRIPTION` | `pyproject.toml` |
 
-## 2. Modern Environment Tools
-There are many tools, but for a research analyst, we recommend one of these three:
+### The mental model
+- **A virtual environment** is a folder containing a Python interpreter and its own `site-packages`.
+- **Activating** an environment only changes which interpreter and packages your shell uses.
+- **A lock file** records exact versions so a colleague (or a future Fabric run) gets the same result.
 
-### Option A: `uv` (Recommended for Speed)
-`uv` is an extremely fast Python package manager written in Rust. It feels the most like the modern R experience.
-*   **Create Environment:** `uv venv`
-*   **Install Package:** `uv pip install pandas plotnine`
-*   **Sync:** `uv pip compile requirements.in -o requirements.txt`
+---
 
-### Option B: `Conda` / `Miniconda` (Standard for Science)
-Very popular in the data science world because it handles non-Python dependencies (like C++ libraries) easily.
-*   **Create Environment:** `conda create -n my_project python=3.11`
-*   **Activate:** `conda activate my_project`
-*   **Install:** `conda install pandas`
+## 2. The recommended local setup: `uv`
+`uv` is a fast package and environment manager written in Rust. It is the closest thing Python has to a modern, "just works" R workflow.
 
-### Option C: `venv` + `pip` (Built-in)
-The "standard" way that comes with Python.
-*   **Create:** `python -m venv .venv`
-*   **Activate (Windows):** `.venv\Scripts\activate`
-*   **Activate (Mac/Linux):** `source .venv/bin/activate`
+```bash
+# Install uv (macOS/Linux; see docs for Windows)
+curl -LsSf https://astral.sh/uv/install.sh | sh
 
-## 3. Package Management Best Practices
-1.  **Never install to the global Python:** Always use an environment.
-2.  **`requirements.txt`:** This is your `DESCRIPTION` file equivalent. It lists what your project needs.
-    *   Generate: `pip freeze > requirements.txt`
-    *   Install from: `pip install -r requirements.txt`
-3.  **Import Conventions:**
+# Create a project in the current folder
+uv init --python 3.12
+
+# Add the core data stack
+uv add pandas polars pyarrow numpy
+
+# Add development tools
+uv add --dev jupyterlab ipykernel pytest ruff
+
+# Reproduce an environment exactly from the lock file
+uv sync
+```
+
+After `uv init`, the project has a `pyproject.toml` (dependencies) and `uv.lock` (exact versions). Commit both. Do **not** commit `.venv/`.
+
+### Running code without activating
+`uv run` is convenient and avoids "which Python am I using?" mistakes:
+
+```bash
+uv run python analysis.py
+uv run jupyter lab
+```
+
+---
+
+## 3. Alternatives you will still encounter
+
+### Option A: `venv` + `pip` (built in)
+This is the lowest-common-denominator approach and works everywhere Python is installed.
+
+```bash
+python -m venv .venv
+
+# macOS / Linux
+source .venv/bin/activate
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### Option B: Conda / Miniconda
+Conda is common in scientific computing because it can install non-Python dependencies (CUDA, MKL, GDAL). It is also useful when you need an older Python version.
+
+```bash
+conda create -n research python=3.12
+conda activate research
+conda install pandas polars pyarrow jupyterlab
+```
+
+### Option C: Fabric notebooks
+Fabric is managed. You usually install into the **notebook session** or attach a Fabric **Environment**:
+
 ```python
-import pandas as pd       # Standard alias
-import numpy as np        # Standard alias
-import polars as pl       # Standard alias
+# In a Fabric notebook cell
+%pip install polars pyarrow deltalake
+```
+
+Important Fabric rules:
+- `%pip install` affects the current Spark session and may require a restart.
+- For scheduled jobs and pipelines, put packages in a **Fabric Environment** instead of relying on a notebook cell.
+- Pin versions. A silent package upgrade can change results between runs.
+- The Fabric runtime already includes `pandas`, `pyarrow`, `numpy`, `scikit-learn`, and Spark. Check what is preinstalled before adding packages.
+
+---
+
+## 4. This tutorial's dependency sets
+The repository includes two files:
+
+| File | Purpose |
+| --- | --- |
+| `requirements.txt` | The core stack used by most lessons (pandas, Polars, PyArrow, plotting, stats). |
+| `requirements-optional.txt` | Heavy or specialized packages (PyMC, PyTorch, XGBoost, Streamlit, Delta Lake, DuckDB). |
+
+Install the core stack:
+
+```bash
+uv pip install -r requirements.txt
+```
+
+Install everything, including the optional lessons:
+
+```bash
+uv pip install -r requirements.txt -r requirements-optional.txt
+```
+
+If you use Fabric, install the same versions in a Fabric Environment or at the top of your notebook. The tutorial is written so that the core data lessons only need `pandas`, `polars`, `pyarrow`, and `numpy`.
+
+---
+
+## 5. Import conventions
+These aliases are community standards. Use them consistently; other analysts will immediately recognize your code.
+
+```python
+import numpy as np
+import pandas as pd
+import polars as pl
+import pyarrow as pa
+import pyarrow.parquet as pq
 import matplotlib.pyplot as plt
 ```
 
-## 4. Quarto: The RMarkdown Successor
-If you love RMarkdown, you don't have to give it up! **Quarto** works perfectly with Python. You can use the same `.qmd` format, but use the `python` engine instead of `r`.
+Check what is available in your current environment:
 
-(Note: In a `.qmd` file, code chunks use `{python}` instead of `{r}`)
+```python
+import importlib.util
 
-```yaml
----
-title: "Python Analysis"
-format: html
----
+packages = [
+    "numpy", "pandas", "polars", "pyarrow",
+    "matplotlib", "seaborn", "plotly", "plotnine",
+    "statsmodels", "sklearn", "pymc", "torch",
+    "sqlalchemy", "deltalake", "duckdb", "streamlit",
+]
+
+for name in packages:
+    status = "installed" if importlib.util.find_spec(name) else "missing"
+    print(f"{name:12} {status}")
 ```
+
+A quick smoke test of the three data libraries:
 
 ```python
 import pandas as pd
-df = pd.DataFrame({"a": [1, 2], "b": [3, 4]})
-df.head()
+import polars as pl
+import pyarrow as pa
+
+pdf = pd.DataFrame({"id": [1, 2], "value": [10.5, 20.3]})
+pldf = pl.from_pandas(pdf)
+table = pa.Table.from_pandas(pdf, preserve_index=False)
+
+print(pdf)
+print(pldf)
+print(table)
 ```
+
+---
+
+## 6. Which data library should I use?
+You will learn all three in Section 2. For now, keep this rule of thumb:
+
+| Situation | Start with |
+| --- | --- |
+| Familiar Tidyverse-style work, broad package compatibility | **pandas** |
+| Fast single-machine transformations, lazy scans, large Parquet files | **Polars** |
+| File formats, Parquet/Delta, Spark interop, zero-copy exchange | **PyArrow** |
+| Data already in OneLake and too large for one machine | **Spark** in a Fabric notebook |
+
+They are not mutually exclusive. A common Fabric pattern is: **PyArrow** reads Parquet/Delta, **Polars** or **pandas** transforms it, and **Spark** handles data that does not fit on one node.
+
+---
+
+## 7. Quarto: the R Markdown successor
+Quarto is language-agnostic and renders `.qmd` files with Python, R, or both. It is covered in Lesson 23, but the setup is simple:
+
+```bash
+quarto check
+quarto render report.qmd
+```
+
+In a `.qmd` file, Python chunks use `{python}` instead of `{r}`. Quarto uses the Python environment that is active when you render, so activate your `uv`/`venv`/`conda` environment first.
 
 ---
 
 ## 🏆 Challenge Exercise: Fresh Start
-1.  **Task:** Create a new virtual environment using `venv` or `uv`.
-2.  **Installation:** Install `pandas`, `polars`, and `plotnine`.
-3.  **Verification:** Start a Python interpreter and try to `import pandas as pd`. If it works, you're ready!
+1. **Create** a new project with `uv init` (or a `venv` if you prefer).
+2. **Install** `pandas`, `polars`, `pyarrow`, `matplotlib`, and `jupyterlab`.
+3. **Verify** the install by running the smoke-test block above.
+4. **Freeze** your environment: with `uv`, commit `pyproject.toml` and `uv.lock`; with `pip`, run `pip freeze > requirements.txt`.
+5. **Fabric check:** open a Fabric notebook and run `%pip list` (or `!pip list`) to see which versions are already available. Compare them with your local versions. Which packages would you need to install in a Fabric Environment?
 
 ---
+
 [🏠 Table of Contents](../../README.md) | [Next ➡️](01_introduction.md)

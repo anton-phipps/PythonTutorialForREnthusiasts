@@ -1,70 +1,85 @@
-# Lesson 03: The Data Wrangling Rosetta Stone: Dplyr to Pandas/Polars
+# Lesson 06: The Data Wrangling Rosetta Stone — dplyr to pandas, Polars & PyArrow
 
 ## Overview
-This lesson is the core of your transition. We will map the "Verbs" of the Tidyverse (`dplyr` and `tidyr`) to their Python equivalents in **Pandas** and **Polars**.
+This is the translation layer. We will map the verbs of `dplyr` and `tidyr` to three Python tools:
 
-### Setup
-Before we start, let's import our libraries and create a sample DataFrame:
+- **pandas** — the broad, familiar ecosystem.
+- **Polars** — fast, expression-based, Arrow-native.
+- **PyArrow** — the columnar substrate for files, schemas, and interop.
 
+You do not need to memorize all three. Learn the **verb**, then choose the tool that fits the job. The comparison tables are designed to be bookmarked.
+
+> **Fabric note:** In Fabric, pandas and Polars typically run on the driver; PyArrow handles Parquet/Delta; Spark handles distributed scale. The same verbs apply in all four worlds.
+
+---
+
+## Setup
 ```python
+import numpy as np
 import pandas as pd
 import polars as pl
-import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
 
-# Create a sample DataFrame for demonstration
 data = {
-    'size': ['S', 'M', 'L', 'S', 'M'],
-    'cyl': [4, 6, 8, 4, 4],
-    'hp': [110, 175, 245, 62, 95],
-    'wt': [2.62, 3.21, 3.44, 2.14, 3.15],
-    'mpg': [21, 21, 14, 22, 19],
-    'x': [1, 2, 3, 4, 5],
-    'id': [1, 2, 3, 4, 5]
+    "model": ["mazda", "honda", "ford", "toyota", "bmw", "audi", "kia", "volvo"],
+    "cyl": [4, 4, 8, 4, 6, 6, 4, 5],
+    "hp": [110, 95, 245, 62, 180, 205, 60, 130],
+    "wt": [2.62, 2.14, 3.44, 3.15, 3.57, 3.85, 2.32, 3.01],
+    "mpg": [21.0, 22.0, 14.0, 24.0, 18.0, 17.0, 26.0, None],
+    "origin": ["Japan", "Japan", "USA", "Japan", "Germany", "Germany", "Korea", "Sweden"],
 }
+
 df = pd.DataFrame(data)
 df_pl = pl.DataFrame(data)
+tbl = pa.table(data)
 
-# For joining examples
-df1 = df.copy()
-df2 = pd.DataFrame({'id': [1, 2, 3], 'val': ['A', 'B', 'C']})
-df1_pl = pl.DataFrame(df1)
-df2_pl = pl.DataFrame(df2)
-
-# For reshaping examples
-df_wide = pd.DataFrame({
-    'id': [1, 2],
-    'Jan': [10, 20],
-    'Feb': [15, 25]
+# Join examples
+models = pd.DataFrame({
+    "model": ["mazda", "honda", "ford", "tesla"],
+    "brand_country": ["Japan", "Japan", "USA", "USA"],
 })
-df_wide_pl = pl.DataFrame(df_wide)
+models_pl = pl.from_pandas(models)
+models_tbl = pa.Table.from_pandas(models, preserve_index=False)
+
+# Reshaping examples
+wide = pd.DataFrame({
+    "id": [1, 2],
+    "Jan": [10.0, 20.0],
+    "Feb": [15.0, 25.0],
+    "Mar": [12.0, 22.0],
+})
+wide_pl = pl.from_pandas(wide)
 ```
 
 ---
 
-## 1. Categorical Data (Factors)
-In R, `factors` are a first-class citizen. In Python, we have `Categorical` data.
-
-### Pandas:
-```python
-# Convert to categorical (Factor)
-df['size'] = pd.Categorical(df['size'], categories=['S', 'M', 'L'], ordered=True)
-
-# Accessing categories
-print(df['size'].cat.categories)
-```
-
-### Polars:
-```python
-# Polars uses 'Enum' or 'Categorical'
-df_pl = df_pl.with_columns(pl.col("size").cast(pl.Categorical))
-```
+## 1. The verb map
+| dplyr / tidyr | pandas | Polars | PyArrow |
+| --- | --- | --- | --- |
+| `filter()` | boolean mask / `.query()` | `.filter()` | `Table.filter()` / `pc` |
+| `select()` | `df[[...]]` | `.select()` | `Table.select()` |
+| `mutate()` | `.assign()` | `.with_columns()` | `append_column` / `set_column` |
+| `arrange()` | `.sort_values()` | `.sort()` | `Table.sort_by()` |
+| `rename()` | `.rename(columns=...)` | `.rename({...})` | `Table.rename_columns()` |
+| `distinct()` | `.drop_duplicates()` | `.unique()` | `pc.unique()` / `group_by` |
+| `group_by()` + `summarise()` | `.groupby().agg()` | `.group_by().agg()` | `Table.group_by().aggregate()` |
+| `left_join()` | `.merge(how="left")` | `.join(how="left")` | `Table.join(join_type="left outer")` |
+| `bind_rows()` | `pd.concat()` | `pl.concat()` | `pa.concat_tables()` |
+| `pivot_longer()` | `.melt()` | `.unpivot()` | Not a natural Arrow operation |
+| `pivot_wider()` | `.pivot()` / `.pivot_table()` | `.pivot()` | Not a natural Arrow operation |
+| `case_when()` | `np.select()` / `.mask()` | `pl.when().then().otherwise()` | `pc.if_else()` |
+| `if_else()` | `np.where()` | `pl.when().then().otherwise()` | `pc.if_else()` |
+| `coalesce()` | `.fillna()` / `.combine_first()` | `.fill_null()` / `pl.coalesce()` | `pc.fill_null()` |
+| `slice()` | `.iloc[]` | `.slice()` / `.head()` | `Table.slice()` |
+| `pull()` | `df["col"]` | `df["col"]` / `.to_series()` | `Table["col"]` |
+| `n_distinct()` | `.nunique()` | `.n_unique()` | `pc.count_distinct()` |
+| `count()` | `.size()` / `.value_counts()` | `.len()` / `.value_counts()` | `group_by().aggregate()` |
 
 ---
 
-## 2. The Method Chain vs. The Pipe
-In R, you use the pipe `%>%` (or `|>`). In Python, we use **Method Chaining**.
-
-### R (Dplyr)
+## 2. The pipe vs. method chaining
+**R (dplyr):**
 ```r
 df %>%
   filter(cyl == 4) %>%
@@ -72,129 +87,152 @@ df %>%
   select(mpg, hp_wt)
 ```
 
-### Python (Pandas)
+**pandas:**
 ```python
-(df
- .query('cyl == 4')
- .assign(hp_wt = lambda x: x.hp / x.wt)
- .loc[:, ['mpg', 'hp_wt']])
+(
+    df
+    .query("cyl == 4")
+    .assign(hp_wt=lambda d: d["hp"] / d["wt"])
+    .loc[:, ["mpg", "hp_wt"]]
+)
 ```
 
-### Python (Polars)
+**Polars:**
 ```python
-(df_pl
- .filter(pl.col('cyl') == 4)
- .with_columns((pl.col('hp') / pl.col('wt')).alias('hp_wt'))
- .select(['mpg', 'hp_wt']))
+(
+    df_pl
+    .filter(pl.col("cyl") == 4)
+    .with_columns((pl.col("hp") / pl.col("wt")).alias("hp_wt"))
+    .select(["mpg", "hp_wt"])
+)
+```
+
+**PyArrow:**
+```python
+filtered = tbl.filter(pc.equal(tbl["cyl"], 4))
+filtered = filtered.append_column("hp_wt", pc.divide(filtered["hp"], filtered["wt"]))
+filtered.select(["mpg", "hp_wt"])
 ```
 
 ---
 
-## 2. Core Verbs Comparison
-
-### Filter (`filter`)
+## 3. Filter rows
 **R:** `df %>% filter(mpg > 20)`
 
-**Pandas:**
+**pandas:**
 ```python
-df.query('mpg > 20')
+df[df["mpg"] > 20]
 # or
-df[df['mpg'] > 20]
+df.query("mpg > 20")
 ```
 
 **Polars:**
 ```python
-df_pl.filter(pl.col('mpg') > 20)
+df_pl.filter(pl.col("mpg") > 20)
 ```
 
-### Select (`select`)
-**R:** `df %>% select(mpg, hp)`
-
-**Pandas:**
+**PyArrow:**
 ```python
-df[['mpg', 'hp']]
+tbl.filter(pc.greater(tbl["mpg"], 20))
 ```
 
-**Polars:**
+### Multiple conditions
+**R:** `filter(cyl == 4, mpg > 20)`
+
 ```python
-df_pl.select(['mpg', 'hp'])
+# pandas
+df[(df["cyl"] == 4) & (df["mpg"] > 20)]
+
+# Polars
+df_pl.filter((pl.col("cyl") == 4) & (pl.col("mpg") > 20))
+
+# PyArrow
+tbl.filter(pc.and_(pc.equal(tbl["cyl"], 4), pc.greater(tbl["mpg"], 20)))
 ```
 
-### Mutate (`mutate`)
-**R:** `df %>% mutate(new_col = x * 2)`
+### Membership
+**R:** `filter(origin %in% c("Japan", "USA"))`
 
-**Pandas:**
 ```python
-df.assign(new_col = df['x'] * 2)
-```
+# pandas
+df[df["origin"].isin(["Japan", "USA"])]
 
-**Polars:**
-```python
-df_pl.with_columns((pl.col('x') * 2).alias('new_col'))
-```
+# Polars
+df_pl.filter(pl.col("origin").is_in(["Japan", "USA"]))
 
-### Summarize & Group By (`group_by` + `summarize`)
-**R:** `df %>% group_by(cyl) %>% summarize(mean_mpg = mean(mpg))`
-
-**Pandas:**
-```python
-(df
- .groupby('cyl')
- .agg(mean_mpg=('mpg', 'mean')))
-```
-
-**Polars:**
-```python
-(df_pl
- .group_by('cyl')
- .agg(mean_mpg=pl.col('mpg').mean()))
-```
-
-### Arrange (`arrange`)
-**R:** `df %>% arrange(desc(mpg))`
-
-**Pandas:** `df.sort_values('mpg', ascending=False)`
-
-**Polars:** `df_pl.sort('mpg', descending=True)`
-
-### Rename (`rename`)
-**R:** `df %>% rename(new_name = old_name)`
-
-**Pandas:** `df.rename(columns={'old_name': 'new_name'})`
-
-**Polars:** `df_pl.rename({'old_name': 'new_name'})`
-
-### Distinct (`distinct`)
-**R:** `df %>% distinct(cyl)`
-
-**Pandas:** `df[['cyl']].drop_duplicates()`
-
-**Polars:** `df_pl.select('cyl').unique()`
-
----
-
-## 3. Joining Datasets
-Joins are slightly different in Python. Pandas uses `merge`, Polars uses `join`.
-
-### Left Join (`left_join`)
-**R:** `left_join(df1, df2, by = "id")`
-
-**Pandas:**
-```python
-df1.merge(df2, on='id', how='left')
-```
-
-**Polars:**
-```python
-df1_pl.join(df2_pl, on='id', how='left')
+# PyArrow
+tbl.filter(pc.is_in(tbl["origin"], value_set=pa.array(["Japan", "USA"])))
 ```
 
 ---
 
-## 4. Conditional Logic (`case_when` / `ifelse`)
-One of the most used features in R is `if_else` or `case_when`.
+## 4. Select and drop columns
+**R:** `select(mpg, hp)` / `select(-wt)`
 
-### R:
+```python
+# pandas
+df[["mpg", "hp"]]
+df.drop(columns=["wt"])
+
+# Polars
+df_pl.select(["mpg", "hp"])
+df_pl.drop(["wt"])
+
+# PyArrow
+tbl.select(["mpg", "hp"])
+tbl.drop_columns(["wt"])
+```
+
+### Select by pattern
+```python
+# pandas: columns containing "p"
+df.filter(like="p")
+
+# Polars: regex
+df_pl.select(pl.col("^.*p$"))
+
+# PyArrow: manual list (no regex selector)
+tbl.select([name for name in tbl.column_names if name.endswith("p")])
+```
+
+---
+
+## 5. Create and modify columns
+**R:** `mutate(new_col = x * 2, hp_wt = hp / wt)`
+
+```python
+# pandas
+df.assign(
+    new_col=lambda d: d["hp"] * 2,
+    hp_wt=lambda d: d["hp"] / d["wt"],
+)
+
+# Polars
+df_pl.with_columns(
+    (pl.col("hp") * 2).alias("new_col"),
+    (pl.col("hp") / pl.col("wt")).alias("hp_wt"),
+)
+
+# PyArrow
+tbl.append_column("new_col", pc.multiply(tbl["hp"], 2)).append_column(
+    "hp_wt", pc.divide(tbl["hp"], tbl["wt"])
+)
+```
+
+### Overwrite an existing column
+```python
+# pandas
+df.assign(mpg=df["mpg"].fillna(0))
+
+# Polars
+df_pl.with_columns(pl.col("mpg").fill_null(0))
+
+# PyArrow
+tbl.set_column(tbl.schema.get_field_index("mpg"), "mpg", pc.fill_null(tbl["mpg"], 0))
+```
+
+### Conditional column (`case_when` / `if_else`)
+**R:**
 ```r
 df %>%
   mutate(cat = case_when(
@@ -204,83 +242,441 @@ df %>%
   ))
 ```
 
-### Pandas (`np.select` or `.loc`):
 ```python
-import numpy as np
-conditions = [df['x'] < 10, df['x'] < 20]
-choices = ['low', 'med']
-df['cat'] = np.select(conditions, choices, default='high')
-```
+# pandas: np.select
+df.assign(
+    power_class=np.select(
+        [df["hp"] < 100, df["hp"] < 200],
+        ["low", "medium"],
+        default="high",
+    )
+)
 
-### Polars (`pl.when`):
-```python
+# Polars
 df_pl.with_columns(
-    cat = pl.when(pl.col('x') < 10).then(pl.lit('low'))
-            .when(pl.col('x') < 20).then(pl.lit('med'))
-            .otherwise(pl.lit('high'))
+    pl.when(pl.col("hp") < 100).then(pl.lit("low"))
+      .when(pl.col("hp") < 200).then(pl.lit("medium"))
+      .otherwise(pl.lit("high"))
+      .alias("power_class")
+)
+
+# PyArrow
+tbl.append_column(
+    "power_class",
+    pc.if_else(
+        pc.less(tbl["hp"], 100),
+        pa.scalar("low"),
+        pc.if_else(pc.less(tbl["hp"], 200), pa.scalar("medium"), pa.scalar("high")),
+    ),
 )
 ```
 
 ---
 
-## 5. Reshaping (Tidyr)
+## 6. Sort rows
+**R:** `arrange(desc(mpg))`
 
-### Pivot Longer (`pivot_longer`)
-**R:** `df %>% pivot_longer(cols = c(Jan, Feb), names_to = "month", values_to = "temp")`
-
-**Pandas:**
 ```python
-df_wide.melt(id_vars=['id'], value_vars=['Jan', 'Feb'], var_name='month', value_name='temp')
+# pandas
+df.sort_values("mpg", ascending=False, na_position="last")
+
+# Polars
+df_pl.sort("mpg", descending=True, nulls_last=True)
+
+# PyArrow
+tbl.sort_by([("mpg", "descending")])
 ```
 
-### Polars:
+### Sort by multiple keys
 ```python
-df_wide_pl.unpivot(index='id', on=['Jan', 'Feb'], variable_name='month', value_name='temp')
-```
+# pandas
+df.sort_values(["cyl", "hp"], ascending=[True, False])
 
-### Pivot Wider (`pivot_wider`)
-**R:** `df %>% pivot_wider(names_from = month, values_from = temp)`
+# Polars
+df_pl.sort(["cyl", "hp"], descending=[False, True])
 
-**Pandas:**
-```python
-# Assuming df_melted exists
-df_melted = df_wide.melt(id_vars=['id'], value_vars=['Jan', 'Feb'], var_name='month', value_name='temp')
-df_melted.pivot(index='id', columns='month', values='temp')
-```
-
-**Polars:**
-```python
-# Assuming df_unpivoted exists
-df_unpivoted = df_wide_pl.unpivot(index='id', on=['Jan', 'Feb'], variable_name='month', value_name='temp')
-df_unpivoted.pivot(on='month', values='temp', index='id')
+# PyArrow
+tbl.sort_by([("cyl", "ascending"), ("hp", "descending")])
 ```
 
 ---
 
-## 4. Indexing and Slicing
-R is 1-based, Python is 0-based.
+## 7. Rename columns
+**R:** `rename(new_name = old_name)`
+
+```python
+# pandas
+df.rename(columns={"hp": "horsepower", "wt": "weight"})
+
+# Polars
+df_pl.rename({"hp": "horsepower", "wt": "weight"})
+
+# PyArrow
+tbl.rename_columns(["horsepower" if n == "hp" else "weight" if n == "wt" else n for n in tbl.column_names])
+```
+
+---
+
+## 8. Distinct values and counts
+**R:** `distinct(cyl)` / `count(cyl)`
+
+```python
+# pandas
+df[["cyl"]].drop_duplicates()
+df["cyl"].value_counts().sort_index()
+
+# Polars
+df_pl.select("cyl").unique()
+df_pl["cyl"].value_counts().sort("cyl")
+
+# PyArrow
+pc.unique(tbl["cyl"])
+tbl.group_by("cyl").aggregate([("model", "count")]).sort_by([("cyl", "ascending")])
+```
+
+### Count distinct
+```python
+# pandas
+df["origin"].nunique()
+
+# Polars
+df_pl["origin"].n_unique()
+
+# PyArrow
+pc.count_distinct(tbl["origin"])
+```
+
+---
+
+## 9. Group and summarize
+**R:** `df %>% group_by(cyl) %>% summarise(mean_mpg = mean(mpg), n = n())`
+
+```python
+# pandas
+(
+    df.groupby("cyl", as_index=False)
+      .agg(n=("model", "size"), mean_mpg=("mpg", "mean"))
+      .sort_values("cyl")
+)
+
+# Polars
+(
+    df_pl.group_by("cyl")
+         .agg(n=pl.len(), mean_mpg=pl.col("mpg").mean())
+         .sort("cyl")
+)
+
+# PyArrow
+(
+    tbl.group_by("cyl")
+       .aggregate([("model", "count"), ("mpg", "mean")])
+       .sort_by([("cyl", "ascending")])
+)
+```
+
+### Multiple grouping columns
+```python
+# pandas
+df.groupby(["origin", "cyl"], as_index=False).agg(n=("model", "size"))
+
+# Polars
+df_pl.group_by(["origin", "cyl"]).agg(n=pl.len())
+
+# PyArrow
+tbl.group_by(["origin", "cyl"]).aggregate([("model", "count")])
+```
+
+### Keep row count (`mutate` after `group_by`)
+**R:** `group_by(cyl) %>% mutate(cyl_mean = mean(hp))`
+
+```python
+# pandas: transform
+df.assign(cyl_mean=df.groupby("cyl")["hp"].transform("mean"))
+
+# Polars: over
+df_pl.with_columns(pl.col("hp").mean().over("cyl").alias("cyl_mean"))
+
+# PyArrow: join the summary back
+summary = tbl.group_by("cyl").aggregate([("hp", "mean")])
+tbl.join(summary, keys="cyl", join_type="left outer")
+```
+
+---
+
+## 10. Joins
+**R:** `left_join(df, models, by = "model")`
+
+```python
+# pandas
+df.merge(models, on="model", how="left", validate="many_to_one")
+
+# Polars
+df_pl.join(models_pl, on="model", how="left", validate="m:1")
+
+# PyArrow
+tbl.join(models_tbl, keys="model", join_type="left outer")
+```
+
+Join types:
+
+| R | pandas | Polars | PyArrow |
+| --- | --- | --- | --- |
+| `inner_join` | `how="inner"` | `how="inner"` | `"inner"` |
+| `left_join` | `how="left"` | `how="left"` | `"left outer"` |
+| `right_join` | `how="right"` | `how="right"` | `"right outer"` |
+| `full_join` | `how="outer"` | `how="full"` | `"full outer"` |
+| `anti_join` | indicator filter | `how="anti"` | no direct equivalent |
+| `semi_join` | inner + select keys | `how="semi"` | no direct equivalent |
+
+---
+
+## 11. Bind rows and columns
+**R:** `bind_rows(a, b)` / `bind_cols(a, b)`
+
+```python
+# pandas
+pd.concat([df.iloc[:4], df.iloc[4:]], ignore_index=True)
+
+# Polars
+pl.concat([df_pl.head(4), df_pl.tail(4)], how="vertical")
+
+# PyArrow
+pa.concat_tables([tbl.slice(0, 4), tbl.slice(4, 4)])
+```
+
+---
+
+## 12. Reshape
+### Wide → long (`pivot_longer` / `melt`)
+**R:** `pivot_longer(cols = c(Jan, Feb, Mar), names_to = "month", values_to = "temp")`
+
+```python
+# pandas
+wide.melt(id_vars="id", value_vars=["Jan", "Feb", "Mar"], var_name="month", value_name="temp")
+
+# Polars
+wide_pl.unpivot(index="id", on=["Jan", "Feb", "Mar"], variable_name="month", value_name="temp")
+
+# PyArrow: not a natural operation; convert to pandas/Polars or build with compute functions.
+```
+
+### Long → wide (`pivot_wider` / `pivot`)
+```python
+long_pd = wide.melt(id_vars="id", value_vars=["Jan", "Feb", "Mar"], var_name="month", value_name="temp")
+long_pl = wide_pl.unpivot(index="id", on=["Jan", "Feb", "Mar"], variable_name="month", value_name="temp")
+
+# pandas
+long_pd.pivot(index="id", columns="month", values="temp").reset_index()
+
+# Polars
+long_pl.pivot(on="month", index="id", values="temp")
+```
+
+### Aggregating pivot
+```python
+sales = pd.DataFrame({
+    "region": ["East", "East", "West", "West", "East", "West"],
+    "product": ["A", "B", "A", "B", "A", "B"],
+    "revenue": [100, 150, 90, 120, 110, 130],
+})
+
+sales.pivot_table(index="region", columns="product", values="revenue", aggfunc="sum", fill_value=0)
+```
+
+---
+
+## 13. Strings
+**R:** `str_to_upper`, `str_detect`, `str_sub`, `str_c`
+
+```python
+# pandas
+df.assign(
+    upper=df["model"].str.upper(),
+    has_a=df["model"].str.contains("a"),
+    first=df["model"].str[0],
+)
+
+# Polars
+df_pl.with_columns(
+    upper=pl.col("model").str.to_uppercase(),
+    has_a=pl.col("model").str.contains("a"),
+    first=pl.col("model").str.slice(0, 1),
+)
+
+# PyArrow
+tbl.append_column("upper", pc.utf8_upper(tbl["model"]))
+tbl.append_column("has_a", pc.match_substring(tbl["model"], "a"))
+```
+
+---
+
+## 14. Missing values
+**R:** `is.na`, `coalesce`, `drop_na`, `replace_na`
+
+```python
+# pandas
+df["mpg"].isna()
+df["mpg"].fillna(df["mpg"].median())
+df.dropna(subset=["mpg"])
+
+# Polars
+df_pl["mpg"].is_null()
+df_pl.with_columns(pl.col("mpg").fill_null(pl.col("mpg").median()))
+df_pl.drop_nulls(subset=["mpg"])
+
+# PyArrow
+pc.is_null(tbl["mpg"])
+pc.fill_null(tbl["mpg"], pc.mean(tbl["mpg"]))
+tbl.filter(pc.is_valid(tbl["mpg"]))
+```
+
+### The "three kinds of missing" reminder
+| Value | Use |
+| --- | --- |
+| `None` | Python object null |
+| `np.nan` / `float("nan")` | Missing float |
+| `pd.NA` | pandas nullable dtype |
+| `null` (Arrow/Polars) | Columnar missing value |
+| `pd.NaT` | Missing datetime |
+
+---
+
+## 15. Slicing and indexing
+R is 1-based; Python is 0-based.
 
 **R:** `df[1:5, ]`
 
-**Pandas:**
 ```python
-df.iloc[0:5] # Rows 0 to 4
+# pandas: .iloc is end-exclusive
+df.iloc[0:5]
+
+# Polars: slice(offset, length)
+df_pl.slice(0, 5)
+
+# PyArrow: slice(offset, length)
+tbl.slice(0, 5)
 ```
 
-**Polars:**
+**R:** `df[1:5, c("mpg", "hp")]`
+
 ```python
-df[0:5] # Polars uses standard Python slicing directly
+df.loc[0:4, ["mpg", "hp"]]     # label-based, inclusive
+df.iloc[0:5, [4, 2]]           # position-based
+df_pl.select(["mpg", "hp"]).slice(0, 5)
+tbl.select(["mpg", "hp"]).slice(0, 5)
 ```
 
 ---
 
-## 🏆 Challenge Exercise: The Car Cleanup
-Using the `mtcars` dataset:
-1.  **Filter:** Only keep cars with `hp` > 100.
-2.  **Mutate:** Create a column `efficiency` = `mpg / wt`.
-3.  **Group:** Group by `cyl`.
-4.  **Summarize:** Calculate the `mean` efficiency for each group.
-5.  **Bonus:** Implement this entire chain once in **Pandas** and once in **Polars**.
+## 16. Window functions
+**R:** `group_by(cyl) %>% mutate(rank = row_number(desc(hp)))`
+
+```python
+# pandas
+df.assign(rank_in_cyl=df.groupby("cyl")["hp"].rank(ascending=False, method="first"))
+
+# Polars
+df_pl.with_columns(pl.col("hp").rank(descending=True).over("cyl").alias("rank_in_cyl"))
+
+# PyArrow: use a group_by + join, or move to Polars/pandas for complex windows.
+```
+
+Running totals and rolling windows:
+
+```python
+# pandas
+df.assign(cum_hp=df["hp"].cumsum(), rolling_hp=df["hp"].rolling(3).mean())
+
+# Polars
+df_pl.with_columns(
+    cum_hp=pl.col("hp").cum_sum(),
+    rolling_hp=pl.col("hp").rolling_mean(window_size=3),
+)
+```
 
 ---
-[⬅️ Previous](../01_foundations/02_jupyter.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_datetime.md)
+
+## 17. Set operations
+```python
+# pandas
+set(df["origin"]) & set(models["brand_country"])
+
+# Polars: use is_in / anti joins for table-level set logic
+df_pl.filter(pl.col("origin").is_in(models_pl["brand_country"].to_list()))
+
+# PyArrow
+pc.unique(tbl["origin"])
+```
+
+For table-level set operations, pandas `merge(indicator=True)` and Polars `anti`/`semi` joins are usually clearer than Python `set`.
+
+---
+
+## 18. Which tool should I use?
+| Situation | Recommendation |
+| --- | --- |
+| You need a package that expects pandas | pandas |
+| You want the fastest single-node transformation | Polars |
+| You are reading/writing Parquet or defining schemas | PyArrow |
+| You need SQL over files | DuckDB |
+| Data is too large for one machine | Spark in Fabric |
+| You need a quick, familiar Tidyverse translation | pandas |
+| You want strict types and lazy optimization | Polars |
+| You are gluing Spark, pandas, Polars, and files together | PyArrow |
+
+### A realistic Fabric pipeline
+```python
+# 1. PyArrow: write a small Parquet dataset, then inspect only the columns you need.
+from pathlib import Path
+import tempfile
+
+import pyarrow.dataset as ds
+import pyarrow.parquet as pq
+
+tmp = Path(tempfile.mkdtemp())
+dataset_dir = tmp / "curated" / "sales"
+dataset_dir.mkdir(parents=True)
+
+sales = (
+    df.assign(sale_id=range(1, len(df) + 1))[["sale_id", "origin", "mpg"]]
+    .rename(columns={"origin": "region", "mpg": "amount"})
+    .fillna({"amount": 0.0})
+)
+pq.write_table(
+    pa.Table.from_pandas(sales, preserve_index=False),
+    dataset_dir / "part-0.parquet",
+)
+
+dataset = ds.dataset(dataset_dir, format="parquet")
+subset = dataset.to_table(columns=["sale_id", "region", "amount"])
+
+# 2. Polars: fast feature engineering on the extract.
+import polars as pl
+features = (
+    pl.from_arrow(subset)
+    .group_by("region")
+    .agg(total=pl.col("amount").sum(), n=pl.len())
+    .sort("total", descending=True)
+)
+
+# 3. pandas: hand off to a library that expects pandas.
+pdf = features.to_pandas()
+print(pdf)
+```
+
+---
+
+## 🏆 Challenge Exercise: The Car Cleanup, Three Ways
+Using the `cars` data:
+1. **Filter** cars with `hp > 100`.
+2. **Mutate** `efficiency = mpg / wt`.
+3. **Group** by `cyl`.
+4. **Summarize** the mean efficiency, count, and maximum horsepower.
+5. **Add** each car's rank within its cylinder group.
+6. **Join** the group summary back to the row-level data.
+7. **Implement** the pipeline in **pandas**, **Polars**, and **PyArrow**.
+8. **Bonus:** time each version with `time.perf_counter()` and explain the differences.
+
+---
+
+[⬅️ Previous](02_pyarrow.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](04_datetime.md)

@@ -1,0 +1,45 @@
+# Optional dependencies for specific lessons.
+#
+# Install:
+#   python -m pip install -r requirements-optional.txt
+#
+# Lessons guard these imports, so the tutorial runs without them.
+# Install only the ones you need.
+
+# --- ggplot2-style plotting (Lesson 08) ---
+plotnine>=0.13
+
+# --- Gradient boosting (Lesson 12) ---
+xgboost>=2.1
+
+# --- Delta Lake without Spark (Lessons 24-25) ---
+deltalake>=0.20
+
+# --- In-process SQL (Lesson 16) ---
+duckdb>=1.1
+
+# --- Local apps (Lesson 18) ---
+streamlit>=1.40
+shiny>=1.2
+gradio>=4.44
+
+# --- Static Plotly export (Lesson 09) ---
+kaleido>=0.2.1
+
+# --- SQL Server / Fabric SQL endpoints (Lesson 16) ---
+pyodbc>=5.1
+adbc-driver-sqlserver>=1.0
+adbc-driver-manager>=1.3
+
+# --- Semantic Link / Fabric (Lesson 25) ---
+semantic-link>=0.10
+azure-identity>=1.17
+
+# --- Experiment tracking (Lessons 10, 12, 14, 24) ---
+mlflow>=2.16
+
+# --- Non-linear embedding (Lesson 13) ---
+umap-learn>=0.5
+
+# --- Quarto Python helpers (Lesson 23) ---
+quarto>=0.1
