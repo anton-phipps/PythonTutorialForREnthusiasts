@@ -1,5 +1,13 @@
 # Lesson 05: PyArrow, Parquet & the Columnar Foundation
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 2: DataFrames](../README.md#part-2-dataframes) › **Lesson 05 of 26**
+
+[⬅️ Previous: Polars fundamentals](01_polars.md) · [Next: The Data Wrangling Rosetta Stone ➡️](03_rosetta_stone.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 **PyArrow** is Python's interface to **Apache Arrow**, the columnar in-memory format that underpins pandas, Polars, Spark, DuckDB, Parquet, and Delta Lake. Even if you never call PyArrow directly, you are using it constantly:
 
@@ -514,4 +522,6 @@ PyArrow is the glue at every boundary.
 
 ---
 
-[⬅️ Previous](01_polars.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](03_rosetta_stone.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Polars fundamentals](01_polars.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: The Data Wrangling Rosetta Stone ➡️](03_rosetta_stone.md)
+<!-- footer-nav:end -->

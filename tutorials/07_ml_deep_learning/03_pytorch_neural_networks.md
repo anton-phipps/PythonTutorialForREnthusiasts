@@ -1,5 +1,13 @@
 # Lesson 14: Deep Learning with PyTorch
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 5: Machine Learning and Deep Learning](../README.md#part-5-machine-learning-and-deep-learning) › **Lesson 14 of 26**
+
+[⬅️ Previous: Unsupervised learning](02_unsupervised_learning.md) · [Next: Advanced Python for analysts ➡️](../08_advanced_topics/01_advanced_features.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 Deep learning is a subset of machine learning based on neural networks. **PyTorch** is the most popular framework for research because it is flexible, Pythonic, and easy to debug.
 
@@ -452,4 +460,6 @@ except Exception as exc:
 
 ---
 
-[⬅️ Previous](02_unsupervised_learning.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../08_advanced_topics/01_advanced_features.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Unsupervised learning](02_unsupervised_learning.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Advanced Python for analysts ➡️](../08_advanced_topics/01_advanced_features.md)
+<!-- footer-nav:end -->

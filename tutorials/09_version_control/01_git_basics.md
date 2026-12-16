@@ -1,5 +1,13 @@
 # Lesson 19: Git Fundamentals for Analysts
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 7: Version Control](../README.md#part-7-version-control) › **Lesson 19 of 26**
+
+[⬅️ Previous: Local user interfaces](../08_advanced_topics/04_local_ui.md) · [Next: Branching & merging ➡️](02_branching_merging.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 Your analysis code is a laboratory notebook, and Git is the version-control system that keeps that notebook honest. It lets you experiment without fear, see exactly what changed, and return to a known-good state when something breaks.
 
@@ -256,4 +264,6 @@ This is why local Git fluency matters: the same branching and review habits appl
 
 ---
 
-[⬅️ Previous](../08_advanced_topics/04_local_ui.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_branching_merging.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Local user interfaces](../08_advanced_topics/04_local_ui.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Branching & merging ➡️](02_branching_merging.md)
+<!-- footer-nav:end -->

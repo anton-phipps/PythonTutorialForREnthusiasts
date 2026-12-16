@@ -1,5 +1,13 @@
 # Lesson 03: pandas Fundamentals
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 2: DataFrames](../README.md#part-2-dataframes) › **Lesson 03 of 26**
+
+[⬅️ Previous: Jupyter, VS Code & Fabric notebooks](../01_foundations/02_jupyter.md) · [Next: Polars fundamentals ➡️](01_polars.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 **pandas** is the library most R users reach for first. It has the widest ecosystem, the most Stack Overflow answers, and near-universal support in Python tooling. Its `DataFrame` will feel like a cross between an R `data.frame` and a named list, with a very powerful index.
 
@@ -535,4 +543,6 @@ Using the `cars` DataFrame:
 
 ---
 
-[⬅️ Previous](../01_foundations/02_jupyter.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](01_polars.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Jupyter, VS Code & Fabric notebooks](../01_foundations/02_jupyter.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Polars fundamentals ➡️](01_polars.md)
+<!-- footer-nav:end -->

@@ -1,5 +1,13 @@
 # Lesson 00: Environment & Package Management
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 1: Foundations](../README.md#part-1-foundations) › **Lesson 00 of 26**
+
+[⬅️ Previous: Start here](../../README.md) · [Next: Python language overview ➡️](01_introduction.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 For R users, moving to Python can feel like leaving a well-manicured garden (CRAN + RStudio) for a much larger, less standardized ecosystem. In R, `install.packages()` is usually all you need. In Python you have several package managers, several ways to isolate projects, and—in Microsoft Fabric—a managed runtime that you do **not** fully control.
 
@@ -108,8 +116,8 @@ The repository includes two files:
 
 | File | Purpose |
 | --- | --- |
-| `requirements.txt` | The core stack used by most lessons (pandas, Polars, PyArrow, plotting, stats). |
-| `requirements-optional.txt` | Heavy or specialized packages (PyMC, PyTorch, XGBoost, Streamlit, Delta Lake, DuckDB). |
+| `requirements.txt` | The core stack used by the lessons (pandas, Polars, PyArrow, plotting, stats, scikit-learn, PyMC, PyTorch). |
+| `requirements-optional.txt` | Specialized or optional packages (Plotnine, XGBoost, Delta Lake, DuckDB, Streamlit, Shiny, pyodbc, Semantic Link, MLflow). |
 
 Install the core stack:
 
@@ -209,4 +217,6 @@ In a `.qmd` file, Python chunks use `{python}` instead of `{r}`. Quarto uses the
 
 ---
 
-[🏠 Table of Contents](../../README.md) | [Next ➡️](01_introduction.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Start here](../../README.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Python language overview ➡️](01_introduction.md)
+<!-- footer-nav:end -->

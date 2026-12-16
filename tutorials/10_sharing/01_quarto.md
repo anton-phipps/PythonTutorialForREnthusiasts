@@ -1,5 +1,13 @@
 # Lesson 23: Reproducible Reporting with Quarto
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 8: Sharing and Microsoft Fabric](../README.md#part-8-sharing-and-microsoft-fabric) › **Lesson 23 of 26**
+
+[⬅️ Previous: Advanced Git](../09_version_control/04_advanced_git.md) · [Next: Microsoft Fabric for data engineering ➡️](02_fabric.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 **Quarto** is the successor to R Markdown: a publishing system for reproducible documents, websites, books, presentations, and dashboards. It is language-agnostic and runs Python, R, Julia, and Observable code in the same document.
 
@@ -351,4 +359,6 @@ The same idea works in a pipeline: render, then copy the artifact to OneLake.
 
 ---
 
-[⬅️ Previous](../09_version_control/04_advanced_git.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_fabric.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Advanced Git](../09_version_control/04_advanced_git.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Microsoft Fabric for data engineering ➡️](02_fabric.md)
+<!-- footer-nav:end -->

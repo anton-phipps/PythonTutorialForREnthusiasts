@@ -1,5 +1,13 @@
 # Lesson 25: Power BI for Python Analysts
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 8: Sharing and Microsoft Fabric](../README.md#part-8-sharing-and-microsoft-fabric) › **Lesson 25 of 26**
+
+[⬅️ Previous: Microsoft Fabric for data engineering](02_fabric.md) · [Next: Lesson index ➡️](../README.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 **Power BI** is the presentation and distribution layer of the Microsoft stack. Python's job is to prepare data, fit models, and produce artifacts; Power BI's job is to serve governed, interactive reports to people who will never open a notebook.
 
@@ -324,4 +332,6 @@ Is the data in Fabric/OneLake as Delta?
 
 ---
 
-[⬅️ Previous](02_fabric.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../../README.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Microsoft Fabric for data engineering](02_fabric.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Lesson index ➡️](../README.md)
+<!-- footer-nav:end -->

@@ -1,5 +1,13 @@
 # Lesson 10: Statistical Modeling — statsmodels & scikit-learn
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 4: Statistics and Bayesian Modeling](../README.md#part-4-statistics-and-bayesian-modeling) › **Lesson 10 of 26**
+
+[⬅️ Previous: Interactive Plotly](../03_visualization/02_interactive_plotly.md) · [Next: Bayesian inference with PyMC ➡️](../06_bayesian/01_pymc_intro.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 Python splits statistical modeling into two cultures:
 
@@ -420,4 +428,6 @@ Using a dataset with a numeric outcome and several predictors (the `diamonds` da
 
 ---
 
-[⬅️ Previous](../03_visualization/02_interactive_plotly.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../06_bayesian/01_pymc_intro.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Interactive Plotly](../03_visualization/02_interactive_plotly.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Bayesian inference with PyMC ➡️](../06_bayesian/01_pymc_intro.md)
+<!-- footer-nav:end -->

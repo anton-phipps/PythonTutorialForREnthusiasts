@@ -1,5 +1,13 @@
 # Lesson 08: Static Visualization — Matplotlib, Seaborn & Plotnine
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 3: Visualization](../README.md#part-3-visualization) › **Lesson 08 of 26**
+
+[⬅️ Previous: Date & time manipulation](../02_dataframes/04_datetime.md) · [Next: Interactive Plotly ➡️](02_interactive_plotly.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 R users usually arrive with **ggplot2** as their mental model. Python has three main static-plotting layers:
 
@@ -370,4 +378,6 @@ Using the `cars` data:
 
 ---
 
-[⬅️ Previous](../02_dataframes/04_datetime.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_interactive_plotly.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Date & time manipulation](../02_dataframes/04_datetime.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Interactive Plotly ➡️](02_interactive_plotly.md)
+<!-- footer-nav:end -->

@@ -1,5 +1,13 @@
 # Lesson 21: Collaboration & Code Review
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 7: Version Control](../README.md#part-7-version-control) › **Lesson 21 of 26**
+
+[⬅️ Previous: Branching & merging](02_branching_merging.md) · [Next: Advanced Git ➡️](04_advanced_git.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 Git becomes a team tool when you add a **remote** and a **review process**. For research analysts, the goal is not ceremony: it is to make analyses reproducible, reviewable, and safe to change.
 
@@ -237,4 +245,6 @@ CI turns "it worked on my laptop" into a verifiable claim.
 
 ---
 
-[⬅️ Previous](02_branching_merging.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](04_advanced_git.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Branching & merging](02_branching_merging.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Advanced Git ➡️](04_advanced_git.md)
+<!-- footer-nav:end -->

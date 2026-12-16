@@ -1,5 +1,13 @@
 # Lesson 09: Interactive Visualization with Plotly
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 3: Visualization](../README.md#part-3-visualization) › **Lesson 09 of 26**
+
+[⬅️ Previous: Static plots](01_static_plots.md) · [Next: Statistical modeling ➡️](../04_statistics/01_regression_models.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 **Plotly** is the standard for interactive charts in both R and Python. The Python API has two layers:
 
@@ -389,4 +397,6 @@ Using the `gapminder` data:
 
 ---
 
-[⬅️ Previous](01_static_plots.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../04_statistics/01_regression_models.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Static plots](01_static_plots.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Statistical modeling ➡️](../04_statistics/01_regression_models.md)
+<!-- footer-nav:end -->

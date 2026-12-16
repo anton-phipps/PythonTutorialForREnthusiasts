@@ -1,5 +1,13 @@
 # Lesson 15: Advanced Python for Analysts
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 6: Advanced Python](../README.md#part-6-advanced-python) › **Lesson 15 of 26**
+
+[⬅️ Previous: Deep learning with PyTorch](../07_ml_deep_learning/03_pytorch_neural_networks.md) · [Next: Databases & SQL endpoints ➡️](02_databases.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 This lesson covers the Python features that make analysis code **maintainable, testable, and fast**:
 
@@ -568,4 +576,6 @@ except Exception as exc:
 
 ---
 
-[⬅️ Previous](../07_ml_deep_learning/03_pytorch_neural_networks.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_databases.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Deep learning with PyTorch](../07_ml_deep_learning/03_pytorch_neural_networks.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Databases & SQL endpoints ➡️](02_databases.md)
+<!-- footer-nav:end -->

@@ -1,5 +1,13 @@
 # Lesson 01: Python Language Overview for R Users
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 1: Foundations](../README.md#part-1-foundations) › **Lesson 01 of 26**
+
+[⬅️ Previous: Environment & package management](00_environment.md) · [Next: Jupyter, VS Code & Fabric notebooks ➡️](02_jupyter.md)
+
+---
+<!-- nav:end -->
+
 ## 1. The mental shift: vectors vs. objects
 In R, almost everything is a vector, and operations are vectorized by default. Python has distinct scalar types, and vectorized operations come from libraries such as NumPy, pandas, Polars, and PyArrow.
 
@@ -358,4 +366,6 @@ print(Path("data") / "raw" / "survey.csv")
 
 ---
 
-[⬅️ Previous](00_environment.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_jupyter.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Environment & package management](00_environment.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Jupyter, VS Code & Fabric notebooks ➡️](02_jupyter.md)
+<!-- footer-nav:end -->

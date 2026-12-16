@@ -1,5 +1,13 @@
 # Lesson 07: Date & Time Manipulation — The lubridate Equivalent
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 2: DataFrames](../README.md#part-2-dataframes) › **Lesson 07 of 26**
+
+[⬅️ Previous: The Data Wrangling Rosetta Stone](03_rosetta_stone.md) · [Next: Static plots ➡️](../03_visualization/01_static_plots.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 Dates and times are where R and Python differ most in *ergonomics*. R's `lubridate` made date work pleasant; Python splits the job across:
 
@@ -386,4 +394,6 @@ print(events)
 
 ---
 
-[⬅️ Previous](03_rosetta_stone.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../03_visualization/01_static_plots.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: The Data Wrangling Rosetta Stone](03_rosetta_stone.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Static plots ➡️](../03_visualization/01_static_plots.md)
+<!-- footer-nav:end -->

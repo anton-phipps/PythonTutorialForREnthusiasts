@@ -1,5 +1,13 @@
 # Lesson 17: Interacting with APIs
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 6: Advanced Python](../README.md#part-6-advanced-python) › **Lesson 17 of 26**
+
+[⬅️ Previous: Databases & SQL endpoints](02_databases.md) · [Next: Local user interfaces ➡️](04_local_ui.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 In R you might use `httr` or `httr2`. In Python the standard library is **Requests**, with `httpx` as a modern async-capable alternative.
 
@@ -402,4 +410,6 @@ print(metadata)
 
 ---
 
-[⬅️ Previous](02_databases.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](04_local_ui.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Databases & SQL endpoints](02_databases.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Local user interfaces ➡️](04_local_ui.md)
+<!-- footer-nav:end -->

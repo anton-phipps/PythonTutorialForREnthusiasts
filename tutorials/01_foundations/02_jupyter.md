@@ -1,5 +1,13 @@
 # Lesson 02: Jupyter Notebooks, VS Code & Fabric Notebooks
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 1: Foundations](../README.md#part-1-foundations) › **Lesson 02 of 26**
+
+[⬅️ Previous: Python language overview](01_introduction.md) · [Next: pandas fundamentals ➡️](../02_dataframes/00_pandas.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 R users usually live in RStudio. In Python, the equivalent experience is split across three tools:
 
@@ -275,8 +283,10 @@ Use `%debug` after an exception to inspect the stack, and `%xmode Verbose` for l
 4. In another cell, use `%timeit` to measure `sum(data)`.
 5. Add a cell that computes the mean without importing a library, and another that uses `statistics.mean`.
 6. **Restart and run all cells.** Confirm that the notebook still works from a clean kernel.
-7. **Fabric bonus:** open a Fabric notebook, attach a lakehouse, and list the files in `Files/` using `notebookutils.fs.ls("Files")` (or `mssparkutils.fs.ls` in older runtimes).
+7. **Fabric bonus:** open a Fabric notebook, attach a lakehouse, and list the files in `Files/` using `notebookutils.fs.ls("Files")`.
 
 ---
 
-[⬅️ Previous](01_introduction.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../02_dataframes/00_pandas.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Python language overview](01_introduction.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: pandas fundamentals ➡️](../02_dataframes/00_pandas.md)
+<!-- footer-nav:end -->

@@ -1,5 +1,13 @@
 # Lesson 06: The Data Wrangling Rosetta Stone — dplyr to pandas, Polars & PyArrow
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 2: DataFrames](../README.md#part-2-dataframes) › **Lesson 06 of 26**
+
+[⬅️ Previous: PyArrow, Parquet & columnar data](02_pyarrow.md) · [Next: Date & time manipulation ➡️](04_datetime.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 This is the translation layer. We will map the verbs of `dplyr` and `tidyr` to three Python tools:
 
@@ -679,4 +687,6 @@ Using the `cars` data:
 
 ---
 
-[⬅️ Previous](02_pyarrow.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](04_datetime.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: PyArrow, Parquet & columnar data](02_pyarrow.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Date & time manipulation ➡️](04_datetime.md)
+<!-- footer-nav:end -->

@@ -15,4 +15,5 @@ ignore = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
+python_files = ["tutorials_*.py", "test_*.py"]
 addopts = "-ra"

@@ -1,5 +1,13 @@
 # Lesson 18: Building Local User Interfaces
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 6: Advanced Python](../README.md#part-6-advanced-python) › **Lesson 18 of 26**
+
+[⬅️ Previous: Interacting with APIs](03_apis.md) · [Next: Git fundamentals ➡️](../09_version_control/01_git_basics.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 In R you have **Shiny**. In Python you have several options:
 
@@ -378,4 +386,6 @@ A one-page app that answers one question beats a sprawling dashboard nobody uses
 
 ---
 
-[⬅️ Previous](03_apis.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../09_version_control/01_git_basics.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Interacting with APIs](03_apis.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Git fundamentals ➡️](../09_version_control/01_git_basics.md)
+<!-- footer-nav:end -->

@@ -1,5 +1,13 @@
 # Lesson 24: Microsoft Fabric for Data Engineering
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 8: Sharing and Microsoft Fabric](../README.md#part-8-sharing-and-microsoft-fabric) › **Lesson 24 of 26**
+
+[⬅️ Previous: Reproducible reporting with Quarto](01_quarto.md) · [Next: Power BI for Python analysts ➡️](03_powerbi.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 **Microsoft Fabric** is an integrated analytics platform built on **OneLake**. It combines data engineering (Spark, Lakehouses, pipelines), data warehousing (T-SQL), real-time analytics, data science, and Power BI in one tenant and one permission model.
 
@@ -417,4 +425,6 @@ except NameError:
 
 ---
 
-[⬅️ Previous](01_quarto.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](03_powerbi.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Reproducible reporting with Quarto](01_quarto.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Power BI for Python analysts ➡️](03_powerbi.md)
+<!-- footer-nav:end -->

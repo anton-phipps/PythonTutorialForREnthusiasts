@@ -1,5 +1,13 @@
 # Lesson 22: Advanced Git for Analysts
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 7: Version Control](../README.md#part-7-version-control) › **Lesson 22 of 26**
+
+[⬅️ Previous: Collaboration & code review](03_collaboration.md) · [Next: Reproducible reporting with Quarto ➡️](../10_sharing/01_quarto.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 This lesson covers the tools you reach for when the simple workflow is not enough: stashing interruptions, rewriting local history, undoing published changes, finding the commit that broke the build, and tagging a reproducible release.
 
@@ -284,4 +292,6 @@ Fabric syncs item definitions on commit. Treat a workspace commit like any other
 
 ---
 
-[⬅️ Previous](03_collaboration.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../10_sharing/01_quarto.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Collaboration & code review](03_collaboration.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Reproducible reporting with Quarto ➡️](../10_sharing/01_quarto.md)
+<!-- footer-nav:end -->

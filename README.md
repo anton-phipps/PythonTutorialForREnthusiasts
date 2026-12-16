@@ -4,6 +4,21 @@ A research analyst's guide to moving from R and the Tidyverse to Python — with
 
 The tutorial assumes you are fluent in R, `dplyr`, `ggplot2`, and RStudio. It does not assume prior Python experience. Each lesson explains the concept, shows the Python syntax, and maps it back to the R habit it replaces.
 
+> **Main navigation:** [Start here](#start-here) · [Learning paths](#learning-paths) · [Lesson index](tutorials/README.md) · [Setup](#setup) · [Fabric notes](#microsoft-fabric-notes) · [Contributing](#contributing)
+
+---
+
+## Start here
+
+| If you want to… | Begin with |
+| --- | --- |
+| Install Python and set up a reproducible environment | [Lesson 00 — Environment & package management](tutorials/01_foundations/00_environment.md) |
+| Replace `dplyr` and `tidyr` this week | [Lesson 03 — pandas](tutorials/02_dataframes/00_pandas.md), then [Lesson 06 — Rosetta Stone](tutorials/02_dataframes/03_rosetta_stone.md) |
+| Make publication-quality plots | [Lesson 08 — Static plots](tutorials/03_visualization/01_static_plots.md) |
+| Do statistics or machine learning | [Lesson 10 — Statistical modeling](tutorials/04_statistics/01_regression_models.md) |
+| Work in Microsoft Fabric | [Lesson 24 — Fabric data engineering](tutorials/10_sharing/02_fabric.md) and [Lesson 25 — Power BI](tutorials/10_sharing/03_powerbi.md) |
+| Browse every lesson with descriptions | [Lesson index](tutorials/README.md) |
+
 ---
 
 ## What makes this guide different
@@ -204,7 +219,7 @@ pytest -q
 - Finds every ` ```python ` block in `tutorials/**/*.md`.
 - Skips blocks tagged with `no-test` or containing shell-only content.
 - Writes one test file per lesson under `test/`.
-- Preserves block order with `# Block N` markers.
+- Preserves block order and records each block's source line in a `# Block at source line N` marker.
 
 ### What is skipped
 Blocks that require a live service (Fabric, SQL Server, GitHub API) are written defensively with `try/except` or skipped by marker. Optional libraries are imported inside `try/except ImportError`.

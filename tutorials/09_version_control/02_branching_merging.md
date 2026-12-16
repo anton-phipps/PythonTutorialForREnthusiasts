@@ -1,5 +1,13 @@
 # Lesson 20: Branching and Merging
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 7: Version Control](../README.md#part-7-version-control) › **Lesson 20 of 26**
+
+[⬅️ Previous: Git fundamentals](01_git_basics.md) · [Next: Collaboration & code review ➡️](03_collaboration.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 A **branch** is a movable pointer to a commit. Creating one is instant and cheap, so branches are the normal way to isolate work: a new model, a risky refactor, a bug fix, or an experiment you may throw away.
 
@@ -231,4 +239,6 @@ Fabric Git integration syncs **item definitions**, not data. A feature workspace
 
 ---
 
-[⬅️ Previous](01_git_basics.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](03_collaboration.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Git fundamentals](01_git_basics.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Collaboration & code review ➡️](03_collaboration.md)
+<!-- footer-nav:end -->

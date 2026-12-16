@@ -1,5 +1,13 @@
 # Lesson 12: Supervised Learning & Pipelines
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 5: Machine Learning and Deep Learning](../README.md#part-5-machine-learning-and-deep-learning) › **Lesson 12 of 26**
+
+[⬅️ Previous: Bayesian inference with PyMC](../06_bayesian/01_pymc_intro.md) · [Next: Unsupervised learning ➡️](02_unsupervised_learning.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 In R, `tidymodels` gives you a consistent workflow: `recipe` → `workflow` → `fit` → `predict`. In Python, **scikit-learn pipelines** play that role. They bundle preprocessing and modeling so that:
 
@@ -454,4 +462,6 @@ Using a regression dataset (the `diamonds` dataset from Seaborn works well if it
 
 ---
 
-[⬅️ Previous](../06_bayesian/01_pymc_intro.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_unsupervised_learning.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Bayesian inference with PyMC](../06_bayesian/01_pymc_intro.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Unsupervised learning ➡️](02_unsupervised_learning.md)
+<!-- footer-nav:end -->

@@ -1,5 +1,13 @@
 # Lesson 13: Unsupervised Learning — Clustering & PCA
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 5: Machine Learning and Deep Learning](../README.md#part-5-machine-learning-and-deep-learning) › **Lesson 13 of 26**
+
+[⬅️ Previous: Supervised learning & pipelines](01_supervised_learning.md) · [Next: Deep learning with PyTorch ➡️](03_pytorch_neural_networks.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 Unsupervised learning finds structure without a target variable. R users typically reach for:
 
@@ -380,4 +388,6 @@ print(kmeans.predict(new_observations))
 
 ---
 
-[⬅️ Previous](01_supervised_learning.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](03_pytorch_neural_networks.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Supervised learning & pipelines](01_supervised_learning.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Deep learning with PyTorch ➡️](03_pytorch_neural_networks.md)
+<!-- footer-nav:end -->

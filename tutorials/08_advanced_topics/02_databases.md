@@ -1,5 +1,13 @@
 # Lesson 16: Databases — SQL Server, Fabric SQL Endpoints & Local Practice
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 6: Advanced Python](../README.md#part-6-advanced-python) › **Lesson 16 of 26**
+
+[⬅️ Previous: Advanced Python for analysts](01_advanced_features.md) · [Next: Interacting with APIs ➡️](03_apis.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 For analysts in the Microsoft ecosystem, connecting to **SQL Server**, **Azure SQL**, and **Microsoft Fabric** is a daily task. In R you likely used `DBI` + `odbc`. In Python the standard stack is:
 
@@ -414,4 +422,6 @@ print(pd.read_sql(query, engine, dtype_backend="pyarrow"))
 
 ---
 
-[⬅️ Previous](01_advanced_features.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](03_apis.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Advanced Python for analysts](01_advanced_features.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Interacting with APIs ➡️](03_apis.md)
+<!-- footer-nav:end -->

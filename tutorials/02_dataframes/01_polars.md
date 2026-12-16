@@ -1,5 +1,13 @@
 # Lesson 04: Polars Fundamentals
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 2: DataFrames](../README.md#part-2-dataframes) › **Lesson 04 of 26**
+
+[⬅️ Previous: pandas fundamentals](00_pandas.md) · [Next: PyArrow, Parquet & columnar data ➡️](02_pyarrow.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 **Polars** is a modern DataFrame library written in Rust and built on Apache Arrow. It is designed for fast, memory-efficient, single-machine analytics. For many R users it feels **more** like dplyr than pandas does:
 
@@ -505,4 +513,6 @@ except Exception as exc:
 
 ---
 
-[⬅️ Previous](00_pandas.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](02_pyarrow.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: pandas fundamentals](00_pandas.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: PyArrow, Parquet & columnar data ➡️](02_pyarrow.md)
+<!-- footer-nav:end -->

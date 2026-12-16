@@ -1,5 +1,13 @@
 # Lesson 11: Bayesian Inference with PyMC
 
+<!-- nav:start -->
+[🏠 Home](../../README.md) › [📚 Lesson index](../README.md) › [Part 4: Statistics and Bayesian Modeling](../README.md#part-4-statistics-and-bayesian-modeling) › **Lesson 11 of 26**
+
+[⬅️ Previous: Statistical modeling](../04_statistics/01_regression_models.md) · [Next: Supervised learning & pipelines ➡️](../07_ml_deep_learning/01_supervised_learning.md)
+
+---
+<!-- nav:end -->
+
 ## Overview
 For R users coming from `brms` or `rstan`, **PyMC** is the primary Bayesian modeling library in Python. The mental model is different from `brms`:
 
@@ -94,7 +102,7 @@ with pm.Model() as prior_check:
     sigma = pm.HalfNormal("sigma", sigma=5)
     prior_samples = pm.sample_prior_predictive(draws=500, random_seed=RANDOM_SEED)
 
-az.plot_posterior(prior_samples.prior, var_names=["alpha", "beta_hp", "sigma"])
+az.plot_dist(prior_samples, group="prior", var_names=["alpha", "beta_hp", "sigma"])
 ```
 
 If the prior puts most of its mass on impossible values, fix it before you look at the data.
@@ -106,12 +114,12 @@ If the prior puts most of its mass on impossible values, fix it before you look 
 summary = az.summary(
     trace,
     var_names=["alpha", "beta_hp", "beta_wt", "sigma"],
-    hdi_prob=0.95,
+    ci_prob=0.95,
 )
 print(summary)
 
-print("R-hat:", az.rhat(trace).to_array().values)
-print("ESS:", az.ess(trace).to_array().values)
+print("R-hat:", az.rhat(trace).dataset)
+print("ESS:", az.ess(trace).dataset)
 ```
 
 | Diagnostic | Good sign | What it means |
@@ -124,7 +132,7 @@ print("ESS:", az.ess(trace).to_array().values)
 
 ```python
 az.plot_trace(trace, var_names=["alpha", "beta_hp", "beta_wt", "sigma"])
-az.plot_forest(trace, var_names=["beta_hp", "beta_wt"], hdi_prob=0.95)
+az.plot_forest(trace, var_names=["beta_hp", "beta_wt"])
 ```
 
 ### Posterior probabilities
@@ -156,7 +164,7 @@ with model:
         progressbar=False,
     )
 
-az.plot_ppc(trace, num_pp_samples=100)
+az.plot_ppc_dist(trace, num_samples=100)
 ```
 
 Look for systematic mismatches: skew, outliers, or a different spread than the observed data. A model can have great R-hat and still fit poorly.
@@ -167,8 +175,10 @@ new_hp = 150
 new_wt = 3.0
 
 with model:
-    pm.set_data({"hp_data": np.array([new_hp]), "wt_data": np.array([new_wt])})
-    # For a full workflow, rebuild the model with pm.Data() so set_data works.
+    try:
+        pm.set_data({"hp_data": np.array([new_hp]), "wt_data": np.array([new_wt])})
+    except KeyError as exc:
+        print(f"set_data needs pm.Data(): {exc}")
 ```
 
 A cleaner approach is to use `pm.Data` for the predictors when you build the model:
@@ -177,6 +187,7 @@ A cleaner approach is to use `pm.Data` for the predictors when you build the mod
 with pm.Model() as predict_model:
     hp = pm.Data("hp", hp_data)
     wt = pm.Data("wt", wt_data)
+    y = pm.Data("y", y_data)
 
     alpha = pm.Normal("alpha", mu=20, sigma=10)
     beta_hp = pm.Normal("beta_hp", mu=0, sigma=0.05)
@@ -184,13 +195,18 @@ with pm.Model() as predict_model:
     sigma = pm.HalfNormal("sigma", sigma=5)
 
     mu = alpha + beta_hp * hp + beta_wt * wt
-    pm.Normal("y_obs", mu=mu, sigma=sigma, observed=y_data)
+    pm.Normal("y_obs", mu=mu, sigma=sigma, observed=y)
 
     predict_trace = pm.sample(
         draws=300, tune=300, chains=2, random_seed=RANDOM_SEED, progressbar=False
     )
 
-    pm.set_data({"hp": np.array([new_hp]), "wt": np.array([new_wt])})
+    # Supply new predictors, and swap the observed outcome for a placeholder
+    # of the same length. The posterior predictive draw for y_obs does not use
+    # the placeholder value, only its shape.
+    pm.set_data(
+        {"hp": np.array([new_hp]), "wt": np.array([new_wt]), "y": np.array([0.0])}
+    )
     predictions = pm.sample_posterior_predictive(
         predict_trace, random_seed=RANDOM_SEED, progressbar=False
     )
@@ -230,7 +246,7 @@ with pm.Model(coords={"group": group_names}) as hierarchical_model:
     )
 
 print(az.summary(hierarchical_trace, var_names=["mu_a", "sigma_a", "a", "beta", "sigma"]))
-az.plot_forest(hierarchical_trace, var_names=["a"], combined=True, hdi_prob=0.95)
+az.plot_forest(hierarchical_trace, var_names=["a"], combined=True)
 ```
 
 ### Partial pooling
@@ -247,7 +263,7 @@ This is exactly what `(1 | group)` does in `brms`, but PyMC makes the mechanism 
 ---
 
 ## 6. Model comparison
-Use **LOO** (leave-one-out cross-validation) or **WAIC** to compare models, not just R².
+Use **LOO** (leave-one-out cross-validation) to compare models, not just R². Compute the pointwise log likelihood first so that ArviZ can calculate LOO.
 
 ```python
 # Compare the simple model with an intercept-only model
@@ -259,10 +275,11 @@ with pm.Model() as intercept_only:
         draws=300, tune=300, chains=2, random_seed=RANDOM_SEED, progressbar=False
     )
 
-comparison = az.compare(
-    {"full": trace, "intercept_only": intercept_trace},
-    ic="loo",
-)
+# LOO needs the pointwise log likelihood for each model.
+pm.compute_log_likelihood(trace, model=model, progressbar=False)
+pm.compute_log_likelihood(intercept_trace, model=intercept_only, progressbar=False)
+
+comparison = az.compare({"full": trace, "intercept_only": intercept_trace})
 print(comparison)
 ```
 
@@ -316,7 +333,7 @@ Student-T likelihoods are less sensitive to outliers than a Gaussian likelihood.
 | Posterior object | `brmsfit` | `InferenceData` |
 | Summary | `summary(model)` | `az.summary(trace)` |
 | Trace plot | `plot(model)` | `az.plot_trace(trace)` |
-| Posterior predictive | `pp_check(model)` | `az.plot_ppc(trace)` |
+| Posterior predictive | `pp_check(model)` | `az.plot_ppc_dist(trace)` |
 | LOO | `loo(model)` | `az.loo(trace)`, `az.compare(...)` |
 | Random intercept | `(1 | group)` | `pm.Normal(..., dims="group")` |
 
@@ -334,7 +351,7 @@ Student-T likelihoods are less sensitive to outliers than a Gaussian likelihood.
 
 ```python
 # Persist a compact posterior summary for downstream reporting
-summary = az.summary(trace, var_names=["alpha", "beta_hp", "beta_wt", "sigma"], hdi_prob=0.95)
+summary = az.summary(trace, var_names=["alpha", "beta_hp", "beta_wt", "sigma"], ci_prob=0.95)
 summary.reset_index().rename(columns={"index": "parameter"})
 ```
 
@@ -345,10 +362,12 @@ summary.reset_index().rename(columns={"index": "parameter"})
 2. Change the likelihood from `pm.Normal` to `pm.StudentT`.
 3. Put a prior on the degrees of freedom `nu` (for example, `pm.Exponential("nu", 1/10)`).
 4. Compare the Gaussian and Student-T models with `az.compare`.
-5. Run a posterior predictive check with `az.plot_ppc`.
+5. Run a posterior predictive check with `az.plot_ppc_dist`.
 6. **Discussion:** Why would an analyst choose a Student-T over a Normal distribution? (Hint: outliers and heavy tails.)
 7. **Fabric bonus:** write the posterior summary to a Delta table in the Lakehouse and build a small Power BI report from it.
 
 ---
 
-[⬅️ Previous](../04_statistics/01_regression_models.md) | [🏠 Table of Contents](../../README.md) | [Next ➡️](../07_ml_deep_learning/01_supervised_learning.md)
+<!-- footer-nav:start -->
+[⬅️ Previous: Statistical modeling](../04_statistics/01_regression_models.md) | [🏠 Home](../../README.md) | [📚 Lesson index](../README.md) | [Next: Supervised learning & pipelines ➡️](../07_ml_deep_learning/01_supervised_learning.md)
+<!-- footer-nav:end -->
