@@ -62,6 +62,8 @@ Lessons 00–18 in order, then 23 for reporting.
 
 ## Table of contents
 
+Prefer a single page with descriptions and learning paths? Use the [Lesson index](tutorials/README.md).
+
 ### 1. Foundations
 | # | Lesson | R analogue |
 | --- | --- | --- |
@@ -119,6 +121,8 @@ Lessons 00–18 in order, then 23 for reporting.
 | 23 | [Reproducible reporting with Quarto](tutorials/10_sharing/01_quarto.md) | R Markdown |
 | 24 | [Microsoft Fabric for data engineering](tutorials/10_sharing/02_fabric.md) | `sparklyr`, data lake workflows |
 | 25 | [Power BI for Python analysts](tutorials/10_sharing/03_powerbi.md) | Shiny / Posit Connect |
+
+[Open the full lesson index with descriptions →](tutorials/README.md)
 
 ---
 
@@ -259,6 +263,7 @@ PythonTutorialForREnthusiasts/
   requirements.txt
   requirements-optional.txt
   tutorials/
+    README.md          # Lesson index and navigation hub
     01_foundations/
     02_dataframes/
     03_visualization/
@@ -294,7 +299,7 @@ PythonTutorialForREnthusiasts/
 3. Run `python scripts/run_tests.py`.
 4. Open a pull request with a short description of what changed and why.
 
-If you add a new lesson, update the table of contents and the numbering in the lesson title.
+If you add or reorder a lesson, update the table of contents, `tutorials/README.md`, the lesson title number, and the Previous/Next links in the neighbouring lessons. Each lesson also has a matching `<!-- nav:start -->` block at the top and a `<!-- footer-nav:start -->` block at the bottom.
 
 ---
 
